@@ -192,8 +192,9 @@ test('每个按钮 id 都有对应 action（内联按钮也要查）', async () 
     const walk = (ns) => {
       for (const n of ns || []) {
         if (!n || typeof n !== 'object') continue
+        // 按钮协议是 { label, action, icon, style }——取 action，不是 id。
         if (n.type === 'actions' && Array.isArray(n.items)) {
-          for (const it of n.items) if (it && it.id) ids.add(it.id)
+          for (const it of n.items) if (it && it.action) ids.add(it.action)
         }
         if (Array.isArray(n.children)) walk(n.children)
         if (Array.isArray(n.items)) for (const it of n.items) if (it && Array.isArray(it.children)) walk(it.children)
@@ -209,7 +210,7 @@ test('每个按钮 id 都有对应 action（内联按钮也要查）', async () 
   // 反向：action 表里的静态键都应该在视图里出现过（防止死代码）。
   // 例外：条件按钮——`doUpdate` 只在「有新版本」时出现在视图里，
   // 没新版时它是「备用键」而不是死代码（换成 restorePatches 显示）。
-  const CONDITIONAL = new Set(['doUpdate'])
+  const CONDITIONAL = new Set(['update'])
   const orphans = [...Object.keys(actions)].filter(
     (k) => !ids.has(k) && !CONDITIONAL.has(k) && !/^(strategy|scope|low):/.test(k),
   )
@@ -337,10 +338,24 @@ test('tabs 视图用 v:2 且 items 里是 label/children（没有 id）', async 
   assert.equal(v.title, undefined, 'tabs 根节点不写 title（App 外层已有标题）')
 })
 
-test('strip 正常时返回空串（状态条自己隐藏）', async () => {
+test('strip 返回对象 { text, icon, tone }，不是字符串', async () => {
   const V = await import('../lib/view.js')
   const home = tmp()
-  // 刚建的空 home：注入层默认开、补丁 0/0（没有引擎根所以不告警）→ 正常态
   const s = V.buildStrip(home)
-  assert.equal(typeof s, 'string')
+  // 参考实现发的是对象，App 判 text.isNotEmpty 才画；发字符串状态条永远不出现。
+  assert.equal(typeof s, 'object', 'strip 必须返回对象')
+  assert.equal(typeof s.text, 'string', 'strip.text 必须是字符串')
+  // 刚建的空 home：默认未开启 → 应该有一句提示
+  assert.ok(s.text.length > 0, '未开启时状态条应提示')
+  assert.equal(s.tone, 'warn')
+  assert.equal(s.icon, 'warning')
+})
+
+test('开启后 strip 回归空文本（状态条自己隐藏）', async () => {
+  const V = await import('../lib/view.js')
+  const st = await import('../lib/state.js')
+  const home = tmp()
+  st.writeState(home, { enabled: true })
+  const s = V.buildStrip(home)
+  assert.equal(s.text, '', '已开启且正常时不该出字')
 })
