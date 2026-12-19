@@ -116,31 +116,47 @@ test('go.panel 收到的是 { view: function, data, actions }', async () => {
   assert.equal(stripCall[1], readPkg().dshGo.contributes['composer.strip'][0].id, 'strip id 要与清单一致')
 })
 
-test('view() 返回合法的声明式 JSON', async () => {
+test('view() 返回合法的声明式 JSON（v1 与 v2 两个分支都要验）', async () => {
   const V = await import('../lib/view.js')
-  const v = V.buildView(tmp())
-  assert.equal(v.v, 1, '视图版本必须是 1')
-  assert.equal(typeof v.type, 'string', '必须有 type')
-  assert.ok(Array.isArray(v.children) && v.children.length > 0, '必须有 children')
+  const home = tmp()
 
-  // 节点类型白名单：只认 App 支持的这几种
-  const ALLOWED = new Set(['stack', 'tabs', 'callout', 'text', 'metric', 'kv', 'actions', 'divider'])
-  const bad = []
-  const walk = (nodes) => {
-    for (const n of nodes || []) {
-      if (!n || typeof n !== 'object') continue
-      if (n.type && !ALLOWED.has(n.type)) bad.push(n.type)
-      if (Array.isArray(n.children)) walk(n.children)
-      if (Array.isArray(n.items)) {
-        for (const it of n.items) {
-          if (it && typeof it === 'object' && Array.isArray(it.children)) walk(it.children)
-        }
+  // 桥接版本显式给：不显式的话这条测试的结果取决于本机有没有
+  // /etc/dsh-app/runtime.json —— 同一个断言在一台机器上过、另一台上挂（实测踩过）。
+  const ALLOWED = new Set(['stack', 'tabs', 'callout', 'text', 'metric', 'actions', 'divider', 'collapsible'])
+
+  const check = (v, label) => {
+    assert.equal(typeof v.type, 'string', label + ' 必须有 type')
+    assert.ok(v.v === 1 || v.v === 2, label + ' 的 v 必须是 1 或 2，实际 ' + v.v)
+
+    // v1 用 children，v2 用 items；两者都要能走通
+    const roots = v.type === 'tabs' ? (v.items || []).flatMap((it) => it.children || []) : v.children || []
+    assert.ok(roots.length > 0, label + ' 必须有内容')
+
+    const bad = []
+    const walk = (nodes) => {
+      for (const n of nodes || []) {
+        if (!n || typeof n !== 'object') continue
+        if (n.type && !ALLOWED.has(n.type)) bad.push(n.type)
+        if (Array.isArray(n.children)) walk(n.children)
+        if (Array.isArray(n.items)) for (const it of n.items) if (it && Array.isArray(it.children)) walk(it.children)
       }
     }
+    walk(roots)
+    assert.deepEqual(bad, [], label + ' 用了 App 不认的节点类型：' + bad.join(', '))
+    assert.doesNotThrow(() => JSON.stringify(v), label + ' 必须可序列化')
   }
-  walk(v.children)
-  assert.deepEqual(bad, [], '用了 App 不认的节点类型：' + bad.join(', '))
-  assert.doesNotThrow(() => JSON.stringify(v), '视图必须可序列化')
+
+  // 旧桥接：必须退回单页 stack
+  const v1 = V.buildView(home, { bridgeVersion: '0.3.0' })
+  assert.equal(v1.v, 1, '桥接 0.3 应给 v1')
+  assert.equal(v1.type, 'stack', '桥接 0.3 应退回 stack')
+  check(v1, 'v1')
+
+  // 新桥接：三页签
+  const v2 = V.buildView(home, { bridgeVersion: '0.4.0' })
+  assert.equal(v2.v, 2, '桥接 0.4 应给 v2')
+  assert.equal(v2.type, 'tabs', '桥接 0.4 应给 tabs')
+  check(v2, 'v2')
 })
 
 test('actions 块按钮数 ≤ 4（App 硬上限，多的被丢）', async () => {
