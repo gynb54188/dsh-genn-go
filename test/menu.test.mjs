@@ -178,63 +178,41 @@ test('actions 块按钮数 ≤ 4（App 硬上限，多的被丢）', async () =>
   for (const c of counts) assert.ok(c <= 4, 'actions 块有 ' + c + ' 个按钮，超过 4')
 })
 
-test('每个按钮 id 都有对应 action', async () => {
+test('每个按钮 id 都有对应 action（内联按钮也要查）', async () => {
   const V = await import('../lib/view.js')
   const home = tmp()
   const actions = { ...V.buildActions(home, () => {}), ...V.buildDynamicActions(home, () => {}) }
 
-  // 按钮 id 藏在 data 绑定里（`items: { $: 'data.xxxButtons' }`），源码里抓不可靠
-  // ——tabs 的 `{ id: 'status', label: '状态' }` 也会被正则抓到（踩过）。
-  // 这里改成运行时求值：把 collect 产出的按钮数组真正取出来。
-  const view = V.buildView(home)
-  const src = fs.readFileSync(path.join(REPO, 'lib', 'view.js'), 'utf8')
-
-  // collect 里声明的按钮数组名
-  const arrayNames = [...new Set([...src.matchAll(/(\w+Buttons):\s*\[/g)].map((m) => m[1]))]
-  assert.ok(arrayNames.length > 0, 'collect 里没找到任何 xxxButtons 数组')
-
-  // 直接调 buildActions/buildDynamicActions 拿 action 表，再用源码里的 id 交叉验证：
-  // 只抓「出现在 xxxButtons 数组内部」的 id
+  // 按钮现在内联在 buildView 里（不再走 data 绑定），所以直接从视图结构里取。
+  // 两种桥接版本都查一遍。
   const ids = new Set()
-  for (const name of arrayNames) {
-    const at = src.indexOf(name + ': [')
-    if (at < 0) continue
-    // 从数组起点扫到配平的 ']'
-    let depth = 0
-    let i = src.indexOf('[', at)
-    const begin = i
-    for (; i < src.length; i += 1) {
-      if (src[i] === '[') depth += 1
-      else if (src[i] === ']') {
-        depth -= 1
-        if (depth === 0) break
+  for (const ver of ['0.3.0', '0.4.0']) {
+    const v = V.buildView(home, { bridgeVersion: ver })
+    const roots = v.type === 'tabs' ? v.items.flatMap((it) => it.children || []) : v.children || []
+    const walk = (ns) => {
+      for (const n of ns || []) {
+        if (!n || typeof n !== 'object') continue
+        if (n.type === 'actions' && Array.isArray(n.items)) {
+          for (const it of n.items) if (it && it.id) ids.add(it.id)
+        }
+        if (Array.isArray(n.children)) walk(n.children)
+        if (Array.isArray(n.items)) for (const it of n.items) if (it && Array.isArray(it.children)) walk(it.children)
       }
     }
-    const chunk = src.slice(begin, i + 1)
-    for (const m of chunk.matchAll(/id:\s*'([a-zA-Z][\w:.\-]*)'/g)) ids.add(m[1])
-    // 展开写法 `id: 'strategy:' + x.id` 也算
-    for (const m of chunk.matchAll(/id:\s*'([a-zA-Z][\w:]*?)'\s*\+/g)) ids.add(m[1])
+    walk(roots)
   }
 
-  assert.ok(ids.size > 0, '一个按钮 id 都没抓到')
-
-  // 带前缀的动态 id（strategy: / scope: / low:）只要求 action 表里有同前缀的键
-  const missing = []
-  for (const id of ids) {
-    if (/^(strategy|scope|low):$/.test(id)) {
-      if (!Object.keys(actions).some((k) => k.startsWith(id))) missing.push(id + '*')
-      continue
-    }
-    if (typeof actions[id] !== 'function') missing.push(id)
-  }
+  assert.ok(ids.size > 0, '视图里一个按钮 id 都没抓到')
+  const missing = [...ids].filter((id) => typeof actions[id] !== 'function')
   assert.deepEqual(missing, [], '这些按钮没有 action：' + missing.join(', '))
 
-  // 反向：action 表里的静态键都应该在视图里出现过（防止死代码）
-  const declared = new Set(ids)
-  const orphans = Object.keys(actions).filter(
-    (k) => !declared.has(k) && !/^(strategy|scope|low):/.test(k),
+  // 反向：action 表里的静态键都应该在视图里出现过（防止死代码）。
+  // 例外：条件按钮——`doUpdate` 只在「有新版本」时出现在视图里，
+  // 没新版时它是「备用键」而不是死代码（换成 restorePatches 显示）。
+  const CONDITIONAL = new Set(['doUpdate'])
+  const orphans = [...Object.keys(actions)].filter(
+    (k) => !ids.has(k) && !CONDITIONAL.has(k) && !/^(strategy|scope|low):/.test(k),
   )
-  // 允许这几个：动态按钮的实际键是 strategy:xxx 形式，已排除
   assert.deepEqual(orphans, [], 'action 表里有视图没用到的键：' + orphans.join(', '))
 })
 
@@ -252,6 +230,54 @@ test('deferred 动作符合上限（label ≤16 字、timeoutMs ≤60s）', asyn
     assert.ok(String(r.pending.label).length <= 16, id + ' 的 pending.label 超过 16 字')
     assert.ok(Number(r.pending.timeoutMs) <= 60000, id + ' 的 timeoutMs 超过 60 秒')
     assert.equal(typeof r.result, 'function', id + ' 的 result 必须是函数')
+  }
+})
+
+test('视图里所有 text 必须是字符串，不能是 { $: ... } 绑定 —— 绑对象会渲染成 [object Object]', async () => {
+  const V = await import('../lib/view.js')
+  for (const ver of ['0.3.0', '0.4.0']) {
+    const v = V.buildView(tmp(), { bridgeVersion: ver })
+    const bad = []
+    const walk = (ns) => {
+      for (const n of ns || []) {
+        if (!n || typeof n !== 'object') continue
+        if (n.type === 'text' && typeof n.text !== 'string') {
+          bad.push(JSON.stringify(n.text).slice(0, 40))
+        }
+        if (Array.isArray(n.children)) walk(n.children)
+        if (Array.isArray(n.items)) for (const it of n.items) if (it && Array.isArray(it.children)) walk(it.children)
+      }
+    }
+    const roots = v.type === 'tabs' ? v.items.flatMap((it) => it.children || []) : v.children || []
+    walk(roots)
+    assert.deepEqual(bad, [], ver + ' 的 text 节点有非字符串：' + bad.join(' | '))
+  }
+})
+
+test('视图序列化后不能出现 [object Object]', async () => {
+  const V = await import('../lib/view.js')
+  for (const ver of ['0.3.0', '0.4.0']) {
+    const s = JSON.stringify(V.buildView(tmp(), { bridgeVersion: ver }))
+    assert.ok(!s.includes('[object Object]'), ver + ' 的视图序列化后含 [object Object]')
+  }
+})
+
+test('单块 view 的组件数不超过 120（App 硬上限，超了会被截断）', async () => {
+  const V = await import('../lib/view.js')
+  for (const ver of ['0.3.0', '0.4.0']) {
+    const v = V.buildView(tmp(), { bridgeVersion: ver })
+    let count = 0
+    const walk = (ns) => {
+      for (const n of ns || []) {
+        if (!n || typeof n !== 'object') continue
+        count += 1
+        if (Array.isArray(n.children)) walk(n.children)
+        if (Array.isArray(n.items)) for (const it of n.items) if (it && Array.isArray(it.children)) walk(it.children)
+      }
+    }
+    const roots = v.type === 'tabs' ? v.items.flatMap((it) => it.children || []) : v.children || []
+    walk(roots)
+    assert.ok(count <= 120, ver + ' 的节点数 ' + count + ' 超过 120')
   }
 })
 
