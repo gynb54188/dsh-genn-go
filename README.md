@@ -210,22 +210,73 @@ export const SUPPORTED_ENGINES = ['0.2.2-rc.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3
 /genn doctor            一次体检
 ```
 
-## 10. 面板
+## 10. 界面（侧边栏菜单 + 面板）
 
-有 dsh-go 桥接时自动挂：状态条（只在异常时出现）、`genn-status` 面板（安装信息 / 遥测 / 策略档 / 思考档 / 四个动作按钮）、
-`genn-patches` 面板（补丁明细，按状态分折叠）、输入区按钮。
+界面是**客户端插件**，不是宿主侧代码。这两者必须分清：
 
-按钮 id 是动态的（`genn-strategy:<档>` / `genn-scope:<范围>` / `genn-low:on|off`），
-桥接是「按 id 注册回调」不是「通配回调」，所以每一档都预注册了——不预注册的话点下去没反应且不报错。
+| 侧 | 文件 | 能做什么 |
+|---|---|---|
+| 宿主（Node） | `lib/index.js` 等 | 注入、补丁、工具、命令、`gennFace` 服务 |
+| 客户端（浏览器） | `lib/client.js` | 侧边栏条目、主面板、按钮 |
 
-预览渲染：
+### 引擎怎么发现客户端插件
 
-```sh
-node scripts/panel-preview.mjs            # 状态页
-node scripts/panel-preview.mjs --patches  # 补丁页
+四条缺一不可（`dsh-client-modules` 的 `locatePkgJson` / `resolveMeta` 判定）：
+
+1. 包在 profile 的 `node_modules` 里（`install.sh` 建软链）
+2. `package.json` 有 `dsh.client` 字段（`platform` 必须是字符串）
+3. `exports['./client']` 指向预构建 bundle
+4. `exports['./package.json']` 存在（`createRequire().resolve(name + '/package.json')` 靠它定位）
+
+### bundle 格式
+
+必须是 `window.__ModuleLoader__.load({ id, factory })` 形态（CJS 风格，React 从 `require` 取）：
+
+```js
+window.__ModuleLoader__.load({
+  id: 'dsh-genn-go',
+  factory: (require) => {
+    const react = require('react')
+    const exports = {}
+    exports.inject = ['slots']
+    exports.apply = (ctx) => {
+      ctx.slots.inject('sidebar.panellist', () =>
+        ctx.slots.register({ name: 'sidebar.panellist', id: 'genn', order: 10, label: () => '无限N代' }, Icon))
+      ctx.slots.register({ name: 'main', key: 'genn', inject: () => ({ face: ctx.gennFace }) }, Panel)
+    }
+    return exports
+  },
+})
 ```
 
-没有桥接（纯终端、桌面）走不到原生界面，插件其余部分照常工作。
+**两个 id 必须一致**：侧边栏条目的 `id` 与主面板的 `key` 都是 `genn`，点条目才切到面板。
+
+### 数据从哪来
+
+客户端拿不到 `fs` / `state.json`，只能通过宿主提供的 `gennFace` 服务：
+
+```
+ctx.gennFace.snapshot()  →  纯 JSON（版本/策略/遥测/补丁/更新状态，约 1.2 KB）
+ctx.gennFace.action(id)  →  { ok, toast }（切档 / 切范围 / 打补丁 / 查更新）
+```
+
+面板每 2 秒拉一次 snapshot；补丁探测在宿主侧有 5 秒缓存，不会把 CPU 打满。
+
+### 自证
+
+```sh
+node scripts/verify-client.mjs          # 13 项：声明 / bundle 形态 / 注册 / face 服务
+node scripts/panel-preview.mjs          # 终端里渲染一遍面板内容
+```
+
+`verify-client.mjs` 会真的执行 bundle（假 `window` + 假 `require`），确认 `slots.register`
+被调用、`sidebar.panellist` 与 `main` 都注册了——缺哪条直接说。
+
+### 历史教训
+
+v3.0.5 及之前挂的是 `ctx.get('dshGo')`——那个服务在这套引擎里**根本不存在**
+（全库搜 `dshGo` 零命中），所以插件加载正常、注入生效，但**一条菜单都不会出现**。
+`lib/native.js` 与 `lib/dshgo.js` 是那次错误尝试的残留，已不再被引用。
 
 ## 11. 排障
 
