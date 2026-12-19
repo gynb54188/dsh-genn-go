@@ -245,31 +245,56 @@ node scripts/panel-preview.mjs --patches  # 补丁页
 
 ## 12. 检测更新（面板「检测更新」页签）
 
-**两条链路，别混：**
-
-| 链路 | 查什么 | 谁用 | 怎么触发 |
-|---|---|---|---|
-| **用户侧** | 本仓库 `gynb54188/dsh-genn-go` 有没有新 tag/release | 装了插件的用户 | 面板「检测更新」、`/genn update check`、`nv_update` |
-| **维护者侧** | 上游 `Minglink/dsh-infinite-gen-n` 有没有新版 | 你（维护者） | `node patches/sync-upstream.mjs`、GitHub Actions 每天 `--check` |
-
-**用户侧行为：**
-
-- 有新版 → 状态条出一行「有新版本 X（当前 Y）」+ 面板多一个「更新到 X」按钮
-- 点「更新」→ `git pull --ff-only` + `sh install.sh` → **重启引擎后生效**
-- 检查结果缓存 6 小时（匿名 GitHub API 只有 60 次/小时，面板每 30 秒刷一次，不缓存会用光）
-- **查失败不进缓存**：仓库刚建没 tag、网络不通、限流，都只是「查不到」，下次重查；
-  不会出现「打完 tag 了但 6 小时内还显示已是最新」
-
-**三级回退**（顺序不能换）：
+**两条链路，中间有一道不能省的人工闸门：**
 
 ```
-releases/latest  →  tags?per_page=20  →  都没有就报 no-release-no-tag（不打扰用户）
+上游 Minglink/dsh-infinite-gen-n
+        │
+        │  ① 维护者跑 node patches/sync-upstream.mjs
+        │     下载 tgz → 重 vendor 12 模块 → 重拷 prompts → 重抽补丁表
+        │     → 剔 15 条桌面专属 → 重算封印 → 改版本号 → git push + 打 tag
+        ▼
+你的仓库 gynb54188/dsh-genn-go   ← 这一步必须人做，不能自动化
+        │
+        │  ② 用户点面板「更新」
+        │     git pull --ff-only（只拉你的仓库）+ sh install.sh
+        ▼
+用户手机上的插件
 ```
 
-只查 `releases/latest` 会在「有 tag 没 release」的仓库上永远返回 404，
-用户以为已是最新，实际早就有新版了。
+### 用户点「更新」永远拉不到上游
 
-**只读，不改任何文件。** 破甲动作本身零网络请求，只有「检查更新」和「更新」会联网。
+`runUpdate()` 只做两件事：`git pull --ff-only` 当前仓库 + `sh install.sh`。
+地址来自 `selfRepo()`（`package.json` 的 `dsh.repo`），上游地址在 `upstream.repo`，只给 `sync-upstream.mjs` 用。
+
+**为什么不能直接拉上游：**
+
+| 原因 | 说明 |
+|---|---|
+| 上游是桌面插件 | 87 条补丁里 15 条目标包手机没有；`lib/host-patch/core.js` 388 KB 依赖 asar/Electron；`index.js` 全是 preset 注册与换包逻辑 |
+| 补丁表照具体引擎源码写 | 换版本必须人跑 `probe` 看命中率，自动套会让引擎起不来 |
+| 封印锚点会变 | 不重算，`cot-guard` / `normalize` / `spoof-engine` 三层静默失效 |
+
+### 面板同时查两个仓库
+
+| 行 | 含义 |
+|---|---|
+| 当前版本 | 本地 `RUNNING_VERSION` |
+| 本仓库最新 | `gynb54188/dsh-genn-go` 的 tag/release |
+| 上游最新 | `Minglink/dsh-infinite-gen-n` 的 tag/release |
+
+**三种提示，分开说：**
+
+- 本仓库有新版本 → 状态条「有新版本 X（当前 Y），点「更新」」+ 面板多一个 `[更新到 X]` 按钮
+- 只有上游有新版本 → 状态条「上游已发 X，还没移植到本插件（等维护者同步）」，**不给按钮**（点了也拉不到）
+- 都没有 → 不出提示
+
+### 缓存与降级
+
+- 结果缓存 **6 小时**（匿名 GitHub API 只有 60 次/小时，面板每 30 秒刷一次，不缓存会用光）
+- **查失败不进缓存**：只有真拿到版本号的结果才算可用缓存，否则打完 tag 后 6 小时内仍显示已是最新
+- 三级回退：`releases/latest` → `tags?per_page=20` → 都没有就报 `no-release-no-tag`（不打扰用户）
+- 只读，不改任何文件。破甲动作本身零网络请求
 
 ## 13. 跟着上游更新（维护者侧）
 

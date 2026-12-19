@@ -51,14 +51,24 @@ test('isUsable：失败结果不进缓存（这是实测踩出来的 bug）', ()
   assert.equal(update.isUsable(null), false)
 })
 
-test('updateLine：只在真比本地新时出字', () => {
-  assert.equal(update.updateLine({ available: true, latestVersion: '9.9.9' }), '有新版本 9.9.9（当前 ' + RUNNING_VERSION + '）')
-  assert.equal(update.updateLine({ available: false, latestVersion: '3.0.4' }), '')
+test('updateLine：三种情况分开说', () => {
+  // 本仓库有新版本 → 可点更新
+  assert.equal(update.updateLine({ available: true, latestVersion: '9.9.9' }), '有新版本 9.9.9（当前 ' + RUNNING_VERSION + '），点「更新」')
+  // 只有上游有新版本 → 说清「还没移植」，不给按钮语义
+  assert.match(update.updateLine({ available: false, upstreamAvailable: true, upstreamVersion: '9.9.9' }), /上游已发 9\.9\.9.*还没移植/)
+  // 都没有
+  assert.equal(update.updateLine({ available: false, upstreamAvailable: false, latestVersion: '3.0.4' }), '')
   // 空仓库（无 release 无 tag）不打扰用户
   assert.equal(update.updateLine({ available: false, error: 'no-release-no-tag' }), '')
   // 网络失败也不打扰
   assert.equal(update.updateLine({ available: false, error: 'http 500' }), '')
   assert.equal(update.updateLine(null), '')
+})
+
+test('updateLine 优先级：本仓库有更新时盖过上游提示', () => {
+  const line = update.updateLine({ available: true, latestVersion: '9.9.9', upstreamAvailable: true, upstreamVersion: '10.0.0' })
+  assert.match(line, /有新版本 9\.9\.9/)
+  assert.ok(!line.includes('还没移植'), '本仓库能更新时不该提上游')
 })
 
 test('updateSummary：从没查过时 current 也要填（否则面板显示 undefined）', () => {
