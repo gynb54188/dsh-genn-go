@@ -50,6 +50,37 @@ sh install.sh --plugin-only   # 只装插件，补丁一条不打
 
 ## 界面
 
+菜单入口来自 package.json 的 `dshGo` 字段——App 按这个清单渲染入口。没有它，`go.panel()` 注册得再好也不显示，而且不报错。
+
+```json
+"dshGo": {
+  "v": 1,
+  "title": { "zh": "无限N代", "en": "Genn" },
+  "icon": "shield",
+  "contributes": {
+    "composer.actions": [
+      { "id": "genn-status", "label": { "zh": "无限N代" }, "effect": { "type": "open", "page": "panel:status" } }
+    ],
+    "panels": [
+      { "id": "status", "title": { "zh": "无限N代" }, "icon": "shield", "placement": ["session.tab", "chat.panel", "features"] }
+    ],
+    "composer.strip": [
+      { "id": "genn-alert", "icon": "warning", "panel": "status" }
+    ]
+  }
+}
+```
+
+**四个 id 必须对上**：
+
+- 代码里的 `PANEL_ID` = `panels[].id` = `composer.strip[].panel`
+- 代码里的 `ALERT_ID` = `composer.strip[].id`
+- `composer.actions[].effect.page` = `panel:<PANEL_ID>`
+
+对不上就注册成功但没入口。`test/menu.test.mjs` 把这个约束锁死了。
+
+
+
 界面是 dsh-go 桥接（`ctx.get('dshGo')`），不是客户端插件。API 长这样：
 
 ```js

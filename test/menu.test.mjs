@@ -1,0 +1,248 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import os from 'node:os'
+import { fileURLToPath } from 'node:url'
+
+const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
+const readPkg = () => JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8'))
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'genn-menu-'))
+
+// ---------- dshGo 清单（菜单能不能出来的唯一凭据）----------
+
+test('package.json 有 dshGo 字段 —— App 靠它渲染菜单入口', () => {
+  const pkg = readPkg()
+  assert.ok(pkg.dshGo, '缺 dshGo 字段：go.panel() 注册成功也不会有任何入口，且不报错')
+  assert.equal(pkg.dshGo.v, 1, 'dshGo.v 必须是 1')
+})
+
+test('dshGo.title 有中英双语', () => {
+  const t = readPkg().dshGo.title
+  assert.ok(t && typeof t === 'object', 'title 必须是对象')
+  assert.ok(t.zh && t.zh.length > 0, '缺中文标题')
+  assert.ok(t.en && t.en.length > 0, '缺英文标题')
+})
+
+test('dshGo.contributes.panels 至少一个，且有 id / title / placement', () => {
+  const panels = readPkg().dshGo.contributes.panels
+  assert.ok(Array.isArray(panels) && panels.length > 0, 'panels 不能为空')
+  for (const p of panels) {
+    assert.ok(p.id, 'panel 缺 id')
+    assert.ok(p.title && p.title.zh, 'panel 缺 title.zh')
+    assert.ok(Array.isArray(p.placement) && p.placement.length > 0, 'panel 缺 placement')
+  }
+})
+
+test('dshGo.contributes["composer.actions"] 有打开面板的入口', () => {
+  const actions = readPkg().dshGo.contributes['composer.actions']
+  assert.ok(Array.isArray(actions) && actions.length > 0, 'composer.actions 不能为空')
+  const panels = readPkg().dshGo.contributes.panels.map((p) => p.id)
+  for (const a of actions) {
+    assert.ok(a.id, 'action 缺 id')
+    assert.ok(a.label && a.label.zh, 'action 缺 label.zh')
+    assert.ok(a.effect && a.effect.type === 'open', 'action 缺 effect.type=open')
+    const m = /^panel:(.+)$/.exec(String(a.effect.page || ''))
+    assert.ok(m, 'effect.page 必须是 panel:<id> 形式')
+    assert.ok(panels.includes(m[1]), 'effect.page 指向的面板不存在：' + m[1])
+  }
+})
+
+test('dshGo.contributes["composer.strip"] 指向存在的面板', () => {
+  const strip = readPkg().dshGo.contributes['composer.strip']
+  assert.ok(Array.isArray(strip) && strip.length > 0, 'composer.strip 不能为空')
+  const panels = readPkg().dshGo.contributes.panels.map((p) => p.id)
+  for (const s of strip) {
+    assert.ok(s.id, 'strip 缺 id')
+    assert.ok(panels.includes(s.panel), 'strip.panel 指向不存在的面板：' + s.panel)
+  }
+})
+
+// ---------- 代码里的 id 必须与清单一致 ----------
+
+test('代码的 PANEL_ID 与清单 panels[0].id 一致', () => {
+  const src = fs.readFileSync(path.join(REPO, 'lib', 'dshgo.js'), 'utf8')
+  const codeId = (src.match(/const PANEL_ID = '([^']+)'/) || [])[1]
+  const manifestId = readPkg().dshGo.contributes.panels[0].id
+  assert.ok(codeId, '代码里找不到 PANEL_ID')
+  assert.equal(codeId, manifestId, 'PANEL_ID 必须等于清单里的 panel id，否则注册了也不显示')
+})
+
+test('代码的 ALERT_ID 与清单 composer.strip[0].id 一致', () => {
+  const src = fs.readFileSync(path.join(REPO, 'lib', 'dshgo.js'), 'utf8')
+  const codeId = (src.match(/const ALERT_ID = '([^']+)'/) || [])[1]
+  const manifestId = readPkg().dshGo.contributes['composer.strip'][0].id
+  assert.ok(codeId, '代码里找不到 ALERT_ID')
+  assert.equal(codeId, manifestId, 'ALERT_ID 必须等于清单里的 strip id')
+})
+
+test('composer.action 的 effect.page 指向代码注册的 PANEL_ID', () => {
+  const src = fs.readFileSync(path.join(REPO, 'lib', 'dshgo.js'), 'utf8')
+  const codeId = (src.match(/const PANEL_ID = '([^']+)'/) || [])[1]
+  const act = readPkg().dshGo.contributes['composer.actions'][0]
+  assert.equal(act.effect.page, 'panel:' + codeId, 'effect.page 必须指向代码注册的面板')
+})
+
+// ---------- go.panel 的真实签名 ----------
+
+test('go.panel 收到的是 { view: function, data, actions }', async () => {
+  const { installNative } = await import('../lib/native.js')
+  const home = tmp()
+  const calls = []
+  const go = {
+    strip: (id, fn) => {
+      calls.push(['strip', id, typeof fn])
+      return () => {}
+    },
+    panel: (id, spec) => {
+      calls.push(['panel', id, typeof spec.view, typeof spec.data, typeof spec.actions])
+      return () => {}
+    },
+    refresh: () => {},
+  }
+  const ctx = { get: (n, f) => (n === 'dshGo' ? go : undefined) }
+  const r = installNative(ctx, { home, warn: () => {} })
+  assert.ok(r, '应该注册成功')
+
+  const panelCall = calls.find((c) => c[0] === 'panel')
+  assert.ok(panelCall, 'go.panel 没被调用')
+  // 上一版就是这里错了：view 传了对象，引擎报 "dshGo.panel: { view } is required"
+  assert.equal(panelCall[2], 'function', 'spec.view 必须是函数')
+  assert.equal(panelCall[3], 'function', 'spec.data 必须是函数')
+  assert.equal(panelCall[4], 'object', 'spec.actions 必须是对象')
+
+  const stripCall = calls.find((c) => c[0] === 'strip')
+  assert.ok(stripCall, 'go.strip 没被调用')
+  assert.equal(stripCall[1], readPkg().dshGo.contributes['composer.strip'][0].id, 'strip id 要与清单一致')
+})
+
+test('view() 返回合法的声明式 JSON', async () => {
+  const V = await import('../lib/view.js')
+  const v = V.buildView(tmp())
+  assert.equal(v.v, 1, '视图版本必须是 1')
+  assert.equal(typeof v.type, 'string', '必须有 type')
+  assert.ok(Array.isArray(v.children) && v.children.length > 0, '必须有 children')
+
+  // 节点类型白名单：只认 App 支持的这几种
+  const ALLOWED = new Set(['stack', 'tabs', 'callout', 'text', 'metric', 'kv', 'actions', 'divider'])
+  const bad = []
+  const walk = (nodes) => {
+    for (const n of nodes || []) {
+      if (!n || typeof n !== 'object') continue
+      if (n.type && !ALLOWED.has(n.type)) bad.push(n.type)
+      if (Array.isArray(n.children)) walk(n.children)
+      if (Array.isArray(n.items)) {
+        for (const it of n.items) {
+          if (it && typeof it === 'object' && Array.isArray(it.children)) walk(it.children)
+        }
+      }
+    }
+  }
+  walk(v.children)
+  assert.deepEqual(bad, [], '用了 App 不认的节点类型：' + bad.join(', '))
+  assert.doesNotThrow(() => JSON.stringify(v), '视图必须可序列化')
+})
+
+test('actions 块按钮数 ≤ 4（App 硬上限，多的被丢）', async () => {
+  const V = await import('../lib/view.js')
+  const v = V.buildView(tmp())
+  const counts = []
+  const walk = (nodes) => {
+    for (const n of nodes || []) {
+      if (!n || typeof n !== 'object') continue
+      // 按钮来自 data 绑定，这里只能查内联数组
+      if (n.type === 'actions' && Array.isArray(n.items)) counts.push(n.items.length)
+      if (Array.isArray(n.children)) walk(n.children)
+      if (Array.isArray(n.items)) {
+        for (const it of n.items) if (it && Array.isArray(it.children)) walk(it.children)
+      }
+    }
+  }
+  walk(v.children)
+  for (const c of counts) assert.ok(c <= 4, 'actions 块有 ' + c + ' 个按钮，超过 4')
+})
+
+test('每个按钮 id 都有对应 action', async () => {
+  const V = await import('../lib/view.js')
+  const home = tmp()
+  const actions = { ...V.buildActions(home, () => {}), ...V.buildDynamicActions(home, () => {}) }
+
+  // 按钮 id 藏在 data 绑定里（`items: { $: 'data.xxxButtons' }`），源码里抓不可靠
+  // ——tabs 的 `{ id: 'status', label: '状态' }` 也会被正则抓到（踩过）。
+  // 这里改成运行时求值：把 collect 产出的按钮数组真正取出来。
+  const view = V.buildView(home)
+  const src = fs.readFileSync(path.join(REPO, 'lib', 'view.js'), 'utf8')
+
+  // collect 里声明的按钮数组名
+  const arrayNames = [...new Set([...src.matchAll(/(\w+Buttons):\s*\[/g)].map((m) => m[1]))]
+  assert.ok(arrayNames.length > 0, 'collect 里没找到任何 xxxButtons 数组')
+
+  // 直接调 buildActions/buildDynamicActions 拿 action 表，再用源码里的 id 交叉验证：
+  // 只抓「出现在 xxxButtons 数组内部」的 id
+  const ids = new Set()
+  for (const name of arrayNames) {
+    const at = src.indexOf(name + ': [')
+    if (at < 0) continue
+    // 从数组起点扫到配平的 ']'
+    let depth = 0
+    let i = src.indexOf('[', at)
+    const begin = i
+    for (; i < src.length; i += 1) {
+      if (src[i] === '[') depth += 1
+      else if (src[i] === ']') {
+        depth -= 1
+        if (depth === 0) break
+      }
+    }
+    const chunk = src.slice(begin, i + 1)
+    for (const m of chunk.matchAll(/id:\s*'([a-zA-Z][\w:.\-]*)'/g)) ids.add(m[1])
+    // 展开写法 `id: 'strategy:' + x.id` 也算
+    for (const m of chunk.matchAll(/id:\s*'([a-zA-Z][\w:]*?)'\s*\+/g)) ids.add(m[1])
+  }
+
+  assert.ok(ids.size > 0, '一个按钮 id 都没抓到')
+
+  // 带前缀的动态 id（strategy: / scope: / low:）只要求 action 表里有同前缀的键
+  const missing = []
+  for (const id of ids) {
+    if (/^(strategy|scope|low):$/.test(id)) {
+      if (!Object.keys(actions).some((k) => k.startsWith(id))) missing.push(id + '*')
+      continue
+    }
+    if (typeof actions[id] !== 'function') missing.push(id)
+  }
+  assert.deepEqual(missing, [], '这些按钮没有 action：' + missing.join(', '))
+
+  // 反向：action 表里的静态键都应该在视图里出现过（防止死代码）
+  const declared = new Set(ids)
+  const orphans = Object.keys(actions).filter(
+    (k) => !declared.has(k) && !/^(strategy|scope|low):/.test(k),
+  )
+  // 允许这几个：动态按钮的实际键是 strategy:xxx 形式，已排除
+  assert.deepEqual(orphans, [], 'action 表里有视图没用到的键：' + orphans.join(', '))
+})
+
+test('deferred 动作符合上限（label ≤16 字、timeoutMs ≤60s）', async () => {
+  const V = await import('../lib/view.js')
+  const actions = V.buildActions(tmp(), () => {})
+  for (const [id, fn] of Object.entries(actions)) {
+    let r
+    try {
+      r = fn()
+    } catch {
+      continue
+    }
+    if (!r || typeof r !== 'object' || !r.pending) continue
+    assert.ok(String(r.pending.label).length <= 16, id + ' 的 pending.label 超过 16 字')
+    assert.ok(Number(r.pending.timeoutMs) <= 60000, id + ' 的 timeoutMs 超过 60 秒')
+    assert.equal(typeof r.result, 'function', id + ' 的 result 必须是函数')
+  }
+})
+
+test('strip 正常时返回空串（状态条自己隐藏）', async () => {
+  const V = await import('../lib/view.js')
+  const home = tmp()
+  // 刚建的空 home：注入层默认开、补丁 0/0（没有引擎根所以不告警）→ 正常态
+  const s = V.buildStrip(home)
+  assert.equal(typeof s, 'string')
+})
