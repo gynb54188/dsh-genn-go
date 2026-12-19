@@ -1,0 +1,1 @@
+﻿policy: !!js "(process.env.DSH_PERMISSION_MODE ?? 'workspace-full') === 'danger-full-access' ? 'never' : 'ask'"

@@ -1,0 +1,40 @@
+dsh-genn-go
+===========
+
+本仓库是把 dsh-infinite-gen-n（无限N代）移植适配到 dsh-go（Android + proot）的衍生作品。
+
+上游项目
+--------
+名称：dsh-infinite-gen-n（无限N代）
+仓库：https://github.com/Minglink/dsh-infinite-gen-n
+同步版本：v3.0.4（2026-12-19）
+上游许可证：见上游仓库 LICENSE（本仓库未复制其许可证全文）
+
+本移植做了什么
+--------------
+1. 原样搬运上游的纯函数模块（lib/vendor/）：armor-rules、normalize、cot-guard、
+   drift-guard、stream-guard、dissolve、assemble-guard、spoof-engine。这些模块零桌面耦合，
+   只把 stream-guard 的相对引用从 ../armor-rules.js 改成一跳。
+2. 原样搬运上游 prompts/（10 个变体 + 4 个分层技能）。
+3. 从上游 lib/host-patch/core.js 抽出补丁表（87 条），剔除 15 条桌面专属，保留 72 条。
+4. 重写补丁层执行器：上游那套 388 KB、依赖 asar/Electron/PowerShell 的实现，
+   换成 patches/lib/core.mjs 的纯函数版（只认「一个可写的引擎根目录」）。
+5. 重写插件入口与界面层：去掉 asar 解包、换包、WScript 重启、计划任务；
+   注入层改用官方 system-prompt/assemble waterfall，不再依赖引擎源码补丁。
+
+本仓库原创部分
+--------------
+- patches/lib/core.mjs、patches/genn-patch.mjs、patches/sync-upstream.mjs
+- lib/index.js、assemble.js、prompt.js、state.js、home.js、version.js、runtime.js
+- lib/scrub.js、recover.js、salvage.js（参考 dsh-purge-go 的同名实现重写）
+- lib/tools.js、commands.js、view.js、native.js、dshgo.js
+- install.sh、test/、README.md、CHANGELOG.md
+
+许可证
+------
+AGPL-3.0-or-later。使用、修改、再分发请遵守 AGPL 条款（含网络使用即分发）。
+
+免责
+----
+本仓库不改模型权重、不动用户项目文件。补丁层会修改本机引擎包源码，
+所有改动都有备份且可一键还原；装不装、何时撤由使用者决定。

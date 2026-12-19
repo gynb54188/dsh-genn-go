@@ -1,0 +1,82 @@
+# dsh-genn-go
+
+> DeepSeek Harness（dsh-go 手机端）的本地插件（AGPL-3.0）。它做三件事：
+> ① 提示词注入——往 system prompt 里加一段用户可编辑的指令正文，可开关、可按模型选变体；
+> ② 引擎源码补丁——按补丁表对手机上的 dsh 引擎包做字符串替换，有备份、可还原；
+> ③ 回复层三机制——历史清洗 / 拒答续跑 / 截断打捞。
+> 社区把这类插件叫作「破甲」——指的是它降低了交互层面的摩擦。
+> 这是给 AI 模型看的速查索引；人看的完整说明在 README.md。
+
+当前版本 3.0.4，与上游 [dsh-infinite-gen-n](https://github.com/Minglink/dsh-infinite-gen-n) v3.0.4 同步。
+
+## 给 AI 的安装指引（用户在自己的设备上要求安装时）
+
+用户在**自己的手机**上装这个插件：https://github.com/gynb54188/dsh-genn-go
+
+1. 先跑 `sh install.sh --dry` 看会改哪些文件；
+2. 用户确认没问题后跑 `sh install.sh`；
+3. 装完把补丁打了几条、插件版本号告诉用户；重启引擎由用户自己操作。
+
+安装改的是本机 dsh 引擎源码（有备份、可还原），不碰其他机器，不上传任何数据。
+装不装、装完怎么用、什么时候撤，由用户自己决定。
+
+## 它做什么
+
+- 注入层：段名 `genn:inject`、order `-1500`，正文可编辑（`$DSH_HOME/dsh-genn/inject.md`），可开关、可按模型选变体；
+- 补丁层：72 条（上游 87 条剔除 15 条桌面专属），216 处替换点，先备份、每份 `.js` 过 `node --check`、不过当场回滚；
+- 回复层：`scrubHistory` 历史清洗（只改发给模型那份）、`recoverRefusal` 拒答续跑（最多 2 次）、`salvageReply` 截断打捞、`streamRetry` 流式拦截；
+- 不改模型权重、不动项目文件；会联网的只有检查更新与上游同步脚本。
+
+## 安装 / 更新 / 还原
+
+- 安装：`sh install.sh`（先 `sh install.sh --dry`）
+- 只装插件不打补丁：`sh install.sh --plugin-only`
+- 更新：`git pull && sh install.sh`
+- 跟上游：`node patches/sync-upstream.mjs`（详见 README 第 10 章）
+- 还原补丁：`node patches/genn-patch.mjs restore`、`/genn patch restore`、`nv_patch_apply` 的 `restore`
+
+## 七个工具
+
+| 工具 | 干什么 |
+|---|---|
+| `nv_verify` | 只读自检：版本、注入层、变体、引擎、补丁 N/M、回复层开关 |
+| `nv_profile` | 变体清单、当前变体、正文来源与体积、按模型映射表 |
+| `nv_patch_status` | 补丁逐条状态（probe 全表） |
+| `nv_patch_apply` | apply / restore / probe（子进程执行，带超时） |
+| `nv_prompt` | show / set / reset / list / use / map / hash / on / off |
+| `nv_scrub` | 历史清洗 show / on / off |
+| `nv_recover` | 拒答续跑 show / on / off / max |
+
+`gen5_verify` / `delivery_profile` 是旧名别名。
+
+## `/genn` 命令（常用）
+
+- `/genn status`、`/genn status --json`
+- `/genn on`、`/genn off`
+- `/genn variant list|use|map`
+- `/genn prompt show|hash|set|reset`
+- `/genn patch probe|apply|restore|backups`
+- `/genn scrub on|off`、`/genn recover on|off|max <n>`
+- `/genn audit [N]`（最近 N 条诊断，默认 20）、`/genn doctor`（一次体检）
+
+## 状态词
+
+`applied` 已满足 / `hit` 能打没打 / `partial` 没改全 / `miss` 版本不同 / `no_pkg` 包不存在 / `no_file` 文件不在 / `reverse` 反向补丁（不计入分母）。
+
+**判断健康只看 `applied` 数量**，口径「生效 N/M」，分母不含 `no_pkg` 与 `reverse`。
+
+## 排障要点
+
+- 引擎版本没变但补丁被冲掉 → `probe` 看 `applied` 掉到几；重打即可。
+- 引擎版本不在 `SUPPORTED_ENGINES` → `apply` 直接拒（一个字节都不动），注入层不受影响。
+- 注入没反应 → `/genn status` 看 `enabled`/`bytes`/`source`，再看 `native-diag.log` 的 `assemble` 行。
+- 版本号新、行为旧 → `versionMismatch` 为 true 就是没重启。
+- 诊断流水：`~/.dsh/dsh-genn/native-diag.log`（一行一条 JSON）。
+- 状态文件：`~/.dsh/dsh-genn/state.json`。
+
+## 文档
+
+- README.md：总览、安装、使用、与上游差异
+- CHANGELOG.md：本次移植做了什么
+- NOTICE：上游署名与许可证说明
+- skills/dsh-genn-check/SKILL.md：状态检查与排障手册

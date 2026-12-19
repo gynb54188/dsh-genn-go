@@ -1,0 +1,13 @@
+# 忽略
+.sync/
+node_modules/
+test/fixtures/home/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# 本地引擎路径与个人配置
+.dsh/
+*.bak
+patch-probe.json

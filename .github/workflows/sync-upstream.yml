@@ -1,0 +1,100 @@
+name: sync-upstream
+# 上游发新版就自动跟：每天查一次，有新版开 issue（不自动改代码——补丁表要人看一眼）。
+#
+# 为什么只开 issue 不自动提交：上游补丁是照它自己的引擎源码写的，新版可能改结构。
+# 自动改完直接推，出问题没人知道是哪一步坏的。--check 只读版本，安全。
+
+on:
+  schedule:
+    - cron: '17 3 * * *' # 每天 03:17 UTC
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '指定上游 tag（留空=latest）'
+        required: false
+        default: ''
+      sync:
+        description: '真同步并提交（默认只检查）'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 语法自检
+        run: npm run syntax-check
+
+      - name: 单测
+        run: node --test test/core.test.mjs
+
+      - name: 查上游版本
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          node patches/sync-upstream.mjs --check > check.log 2>&1
+          code=$?
+          cat check.log
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          set -e
+
+      - name: 有新版 → 开 issue
+        if: steps.check.outputs.code == '2'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create \
+            --title "上游有新版本：$(tail -1 check.log)" \
+            --body "$(printf '自动检查发现上游 dsh-infinite-gen-n 有新版。\n\n```\n%s\n```\n\n同步步骤：\n\n```sh\nnode patches/sync-upstream.mjs\nnpm run syntax-check\nnode --test test/core.test.mjs\ngit add -A && git commit -m "sync upstream" && git push\n```\n' "$(cat check.log)")" \
+            --label upstream-sync || true
+
+  sync:
+    if: github.event_name == 'workflow_dispatch' && inputs.sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 同步
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -n "${{ inputs.tag }}" ]; then
+            node patches/sync-upstream.mjs --tag "${{ inputs.tag }}" --force
+          else
+            node patches/sync-upstream.mjs --force
+          fi
+
+      - name: 语法自检
+        run: npm run syntax-check
+
+      - name: 单测
+        run: node --test test/core.test.mjs
+
+      - name: 提交
+        run: |
+          if git diff --quiet; then
+            echo "没有变化，跳过提交"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "sync upstream $(node -p "require('./package.json').upstream.syncedTag")"
+          git push
