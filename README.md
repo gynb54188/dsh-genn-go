@@ -180,6 +180,7 @@ export const SUPPORTED_ENGINES = ['0.2.2-rc.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3
 | `nv_profile` | 投递配置；传 `setStrategy` / `setScope` / `setLowDefault` 可直接热切换 |
 | `nv_strategy` | 五档策略 / 生效范围 / 首轮思考档（show / use / scope / low） |
 | `nv_telemetry` | 实时融合遥测（`reset: true` 清零） |
+| `nv_update` | 本仓库版本检查与更新（`info` / `check` / `apply`） |
 | `nv_patch_status` | 补丁逐条状态（probe 全表） |
 | `nv_patch_apply` | apply / restore / probe（子进程执行，带超时） |
 | `nv_prompt` | show / set / reset / list / use / map / hash / on / off |
@@ -199,6 +200,7 @@ export const SUPPORTED_ENGINES = ['0.2.2-rc.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3
 /genn scope local|global   生效范围
 /genn low on|off        首轮思考档
 /genn telemetry [reset] 实时融合遥测
+/genn update [info|check|apply]  本仓库版本检查与更新
 /genn variant list|use|map
 /genn prompt show|hash|set|reset
 /genn patch probe|apply|restore|backups
@@ -241,7 +243,35 @@ node scripts/panel-preview.mjs --patches  # 补丁页
 诊断日志：`$DSH_HOME/dsh-genn/native-diag.log`（一行一条 JSON，64 KB 上限，超了按行砍前半）。
 状态文件：`$DSH_HOME/dsh-genn/state.json`。
 
-## 12. 跟着上游更新
+## 12. 检测更新（面板「检测更新」页签）
+
+**两条链路，别混：**
+
+| 链路 | 查什么 | 谁用 | 怎么触发 |
+|---|---|---|---|
+| **用户侧** | 本仓库 `gynb54188/dsh-genn-go` 有没有新 tag/release | 装了插件的用户 | 面板「检测更新」、`/genn update check`、`nv_update` |
+| **维护者侧** | 上游 `Minglink/dsh-infinite-gen-n` 有没有新版 | 你（维护者） | `node patches/sync-upstream.mjs`、GitHub Actions 每天 `--check` |
+
+**用户侧行为：**
+
+- 有新版 → 状态条出一行「有新版本 X（当前 Y）」+ 面板多一个「更新到 X」按钮
+- 点「更新」→ `git pull --ff-only` + `sh install.sh` → **重启引擎后生效**
+- 检查结果缓存 6 小时（匿名 GitHub API 只有 60 次/小时，面板每 30 秒刷一次，不缓存会用光）
+- **查失败不进缓存**：仓库刚建没 tag、网络不通、限流，都只是「查不到」，下次重查；
+  不会出现「打完 tag 了但 6 小时内还显示已是最新」
+
+**三级回退**（顺序不能换）：
+
+```
+releases/latest  →  tags?per_page=20  →  都没有就报 no-release-no-tag（不打扰用户）
+```
+
+只查 `releases/latest` 会在「有 tag 没 release」的仓库上永远返回 404，
+用户以为已是最新，实际早就有新版了。
+
+**只读，不改任何文件。** 破甲动作本身零网络请求，只有「检查更新」和「更新」会联网。
+
+## 13. 跟着上游更新（维护者侧）
 
 上游发新版 → 跑一条：
 
@@ -266,7 +296,7 @@ npm run check                    # 语法 + 编码 + 封印 + 单测
 
 `.github/workflows/sync-upstream.yml` 每天跑一次 `--check`，有新版就开 issue。
 
-## 13. 文件布局
+## 14. 文件布局
 
 ```
 lib/
@@ -298,7 +328,7 @@ scripts/        reseal / check-seal / check-encoding / verify-engine / panel-pre
 test/           56 条单测（core 35 + ui 21）
 ```
 
-## 14. 与上游的其它差异
+## 15. 与上游的其它差异
 
 | 项 | 上游（桌面） | 这里（手机） |
 |---|---|---|
