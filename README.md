@@ -231,6 +231,8 @@ node scripts/panel-preview.mjs --patches  # 补丁页
 
 | 现象 | 先看 |
 |---|---|
+| **App 卡在「正在启动引擎…」** | `dsh: failed to parse overlay ... YAMLParseError: All mapping items must start at the same column` → 见下方「YAML 被改坏」 |
+| **`failed to import: ModuleNotFoundError: Cannot find package 'dsh-genn-go'`** | 见下方「包解析不到」 |
 | 注入没生效 | `/genn status` 看 `enabled`、`bytes`、`source`；`$DSH_HOME/dsh-genn/native-diag.log` 看 `assemble` 行 |
 | 切了档没变化 | `source` 是不是 `inject.md`——那是手写正文优先，`/genn prompt reset` 或用 `nv_prompt use` 指定变体 |
 | local 范围下不注入 | 会话没有破甲标记。切 `/genn scope global`，或确认会话 `preset` 是五档之一 |
@@ -239,6 +241,74 @@ node scripts/panel-preview.mjs --patches  # 补丁页
 | 引擎起不来 | `node patches/genn-patch.mjs restore`，或按备份目录里的 `restore.sh` |
 | 版本号显示新、行为是旧 | 面板「更新」只换磁盘代码、不重启进程；`versionMismatch` 为 true 就是没重启 |
 | 面板没出来 | 看 `native-diag.log` 的 `native-enter` 行，确认 `hasBridge` 与 `bridgeKeys` |
+
+### YAML 被改坏（引擎启动失败最常见的原因）
+
+**症状**（引擎启动日志）：
+
+```
+dsh: skipping profile bundle "@deepseek-ai/dsh-web-app":
+  Error: failed to parse overlay .../presets/cordis.patch.yml:
+  YAMLParseError: All mapping items must start at the same column at line 16, column 1:
+
+              prefix: ""
+                You help the user customize DeepSeek Harness itself.
+  ^
+dsh: warning: 5 entries did not activate
+```
+
+**根因**：persona 的 `prefix` 是 YAML **折叠块**（多行）：
+
+```yaml
+prefix: >-
+  You are a coding agent powered by the {{model}} model.
+  You help the user customize DeepSeek Harness itself.
+```
+
+补丁 #43 原来的 pattern 只含**第一行**，替换成 `prefix: ""` 后第二行成孤儿 → YAML 废 →
+**整个 profile bundle 被跳过** → 插件和它依赖的 preset 全部 inactive。
+
+**修**（v3.0.4 已内置三道防线）：
+
+1. **pattern 换成正则**，一次吃掉整个折叠块（`prefix:\s*[>|][+-]?\n(?:  更深缩进行)+`）
+2. **YAML 结构门**：apply 后每份 `.yml` 都过 `yamlOrphanLine()`，发现孤儿先自愈（删孤儿行），自愈后仍不干净就**整条回滚**
+3. **`scripts/restore-presets.mjs`**：就地修已坏的引擎（从 `.infinite-gen-n.bak` 恢复）
+
+```sh
+node scripts/restore-presets.mjs --root <@deepseek-ai 目录> --dry   # 先看坏在哪
+node scripts/restore-presets.mjs --root <@deepseek-ai 目录>         # 恢复
+```
+
+### 包解析不到
+
+**症状**：
+
+```
+dsh-genn-go (dsh-genn-go): failed to import: ModuleNotFoundError:
+  Cannot find package 'dsh-genn-go'
+```
+
+**根因**：引擎用 `createRequire(baseUrl).resolve(name)` 从 **profile 目录**解析裸名。
+只往 `cordis.patch.yml` 写 `name: dsh-genn-go` 而不装进 `profiles/web/node_modules`，
+就永远解析不到——官方 `dsh plugin add` 会做这件事，手写配置容易漏。
+
+**修**（install.sh 第 2 步已做两件事）：
+
+```sh
+# A. profile/package.json 里声明 file: 依赖
+"dependencies": { "dsh-genn-go": "file:<插件目录>" }
+
+# B. profiles/web/node_modules 里建软链（不依赖 pnpm 与网络）
+ln -s <插件目录> ~/.dsh/profiles/web/node_modules/dsh-genn-go
+```
+
+验证（复现引擎的解析算法）：
+
+```sh
+node scripts/verify-install.mjs ~/.dsh
+# createRequire().resolve("dsh-genn-go") → .../node_modules/dsh-genn-go/lib/index.js
+# ✓ import 成功  exports: name="dsh-genn-go" inject=["systemPrompt","tools"]
+```
 
 诊断日志：`$DSH_HOME/dsh-genn/native-diag.log`（一行一条 JSON，64 KB 上限，超了按行砍前半）。
 状态文件：`$DSH_HOME/dsh-genn/state.json`。

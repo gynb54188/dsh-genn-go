@@ -458,6 +458,136 @@ export function syntaxOk(file) {
   }
 }
 
+/**
+ * YAML 结构自检：找「孤儿正文行」。
+ *
+ * 为什么必须有这一层：补丁把 YAML 折叠块改成空串时，如果 pattern 只覆盖了块的
+ * 第一行，后续行会留成孤儿，整份文件解析失败——
+ *
+ *   prefix: ""                              ← 键行，缩进 14
+ *     You are a coding agent powered ...     ← 孤儿（本该被一起换掉）
+ *     You help the user customize ...        ← 孤儿
+ *   - id: agent-instructions                 ← 缩进 10
+ *
+ * 引擎启动时报 `YAMLParseError: All mapping items must start at the same column`，
+ * 然后**整个 profile bundle 被跳过**——实测在手机上就是这样，插件和它依赖的
+ * preset 全部 inactive，App 卡在「正在启动引擎…」。
+ *
+ * 判据：块标量（`key: |` / `key: >-`）内部的行一律合法；块标量之外，
+ * 「单行标量键」下面出现缩进更深、且不是键也不是列表项的行 = 孤儿。
+ *
+ * @returns {null | {line:number, text:string, prev:string}}
+ */
+export function yamlOrphanLine(text) {
+  const lines = String(text ?? '').split('\n')
+  const indentOf = (s) => s.length - s.trimStart().length
+  let blockIndent = -1
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const cur = lines[i]
+    if (!cur.trim() || /^\s*#/.test(cur)) continue
+    const ci = indentOf(cur)
+
+    if (blockIndent >= 0) {
+      if (ci > blockIndent) continue
+      blockIndent = -1
+    }
+
+    // 块标量开头：`key: |`、`key: >-`、`key: |2` 等
+    if (/:\s*[>|][+-]?\d*\s*(?:#.*)?$/.test(cur)) {
+      blockIndent = ci
+      continue
+    }
+
+    if (i === 0) continue
+    const prev = lines[i - 1]
+    if (!prev.trim() || /^\s*#/.test(prev)) continue
+    const pi = indentOf(prev)
+    if (ci <= pi) continue
+
+    // 上一行必须是「key: 单行值」——`key:` 后面还要跟子键的不算
+    const prevIsScalarKey = /^\s*[\w"'.$-]+\s*:\s*\S/.test(prev) && !/^\s*-\s/.test(prev)
+    if (!prevIsScalarKey) continue
+
+    const curIsKey = /^\s*(-\s+)?[\w"'.$-]+\s*:/.test(cur)
+    const curIsList = /^\s*-\s/.test(cur)
+    if (!curIsKey && !curIsList) {
+      return { line: i + 1, text: cur.trim().slice(0, 80), prev: prev.trim().slice(0, 80) }
+    }
+  }
+  return null
+}
+
+/**
+ * 清掉孤儿行：把「单行标量键」后面那些更缩进、又不像键/列表项的行删掉。
+ *
+ * 用在两处：
+ *   1. apply 之后对 .yml/.yaml 做自愈（pattern 覆盖不全时兜底）；
+ *   2. 已损坏的引擎就地修（不用等下一版）。
+ *
+ * 只动「孤儿」这一种形态，块标量内部（`section: |` 下面整段文案）一律不碰。
+ *
+ * @returns {{text:string, removed:number, at:Array<number>}}
+ */
+export function stripOrphanLines(text) {
+  const lines = String(text ?? '').split('\n')
+  const indentOf = (s) => s.length - s.trimStart().length
+  const out = []
+  const at = []
+  let blockIndent = -1
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const cur = lines[i]
+    if (!cur.trim() || /^\s*#/.test(cur)) {
+      out.push(cur)
+      continue
+    }
+    const ci = indentOf(cur)
+
+    if (blockIndent >= 0) {
+      if (ci > blockIndent) {
+        out.push(cur)
+        continue
+      }
+      blockIndent = -1
+    }
+
+    if (/:\s*[>|][+-]?\d*\s*(?:#.*)?$/.test(cur)) {
+      blockIndent = ci
+      out.push(cur)
+      continue
+    }
+
+    // 上一行（已输出的最后一行）是「key: 单行值」，且当前行更深但不是键/列表项 → 孤儿
+    const prev = out.length ? out[out.length - 1] : ''
+    if (prev && prev.trim() && !/^\s*#/.test(prev)) {
+      const pi = indentOf(prev)
+      const prevIsScalarKey = /^\s*[\w"'.$-]+\s*:\s*\S/.test(prev) && !/^\s*-\s/.test(prev)
+      const curIsKey = /^\s*(-\s+)?[\w"'.$-]+\s*:/.test(cur)
+      const curIsList = /^\s*-\s/.test(cur)
+      if (ci > pi && prevIsScalarKey && !curIsKey && !curIsList) {
+        at.push(i + 1)
+        continue // 丢掉
+      }
+    }
+    out.push(cur)
+  }
+
+  return { text: out.join('\n'), removed: at.length, at }
+}
+
+/** YAML 自检：有孤儿行就返回详情，否则 null。 */
+export function yamlOk(file) {
+  if (!/\.(ya?ml)$/i.test(file)) return null
+  let text
+  try {
+    text = fs.readFileSync(file, 'utf8')
+  } catch {
+    return null
+  }
+  return yamlOrphanLine(text)
+}
+
 /** 备份目录：<home>/dsh-genn/patch-backup/<stamp>/ */
 export function backupStamp() {
   return new Date().toISOString().replace(/[:.]/g, '-')
@@ -575,12 +705,38 @@ export function apply(patches, root, home, opts = {}) {
         fs.writeFileSync(file, r.text, 'utf8')
         written.push(file)
         changedAny = true
+
+        // .js 语法门
         if (!syntaxOk(file)) {
-          // 语法不过：立刻还原这一份，整条补丁记失败
           const rel = path.relative(root, file)
           const src = path.join(backup.dir, 'files', rel)
           if (isFile(src)) fs.copyFileSync(src, file)
           throw new Error('语法自检失败已回滚：' + rel + '（补丁 #' + patch.id + ' ' + patch.name + '）')
+        }
+
+        // YAML 结构门：孤儿行会让整个 profile bundle 被引擎跳过，
+        // 比 .js 语法错更严重（.js 坏了只坏一个包，YAML 坏了整个 profile 起不来）。
+        // 两道处理：
+        //   1. 先尝试自愈（删掉孤儿行）——pattern 覆盖不全时兜底；
+        //   2. 自愈后仍不干净就回滚。
+        if (/\.(ya?ml)$/i.test(file)) {
+          const orphan = yamlOrphanLine(r.text)
+          if (orphan) {
+            const healed = stripOrphanLines(r.text)
+            if (!yamlOrphanLine(healed.text)) {
+              fs.writeFileSync(file, healed.text, 'utf8')
+              result.healed = result.healed || []
+              result.healed.push({ file: path.relative(root, file), removed: healed.removed, at: healed.at })
+            } else {
+              const rel = path.relative(root, file)
+              const src = path.join(backup.dir, 'files', rel)
+              if (isFile(src)) fs.copyFileSync(src, file)
+              throw new Error(
+                'YAML 结构自检失败已回滚：' + rel + ' 第 ' + orphan.line + ' 行孤儿（' +
+                  orphan.text.slice(0, 40) + '…）——补丁 #' + patch.id + ' ' + patch.name,
+              )
+            }
+          }
         }
       }
       if (changedAny) result.applied.push(patch.id)

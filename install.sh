@@ -21,6 +21,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 DSH_HOME_DIR="${DSH_HOME:-$HOME/.dsh}"
 NATIVE_DIR="$DSH_HOME_DIR/dsh-go/plugins/dsh-genn-go"
 PROFILE_DIR="$DSH_HOME_DIR/profiles/web"
+PROFILE_PKG="$PROFILE_DIR/package.json"
 PATCH_YML="$PROFILE_DIR/cordis.patch.yml"
 PATCH_SCRIPT="$HERE/patches/genn-patch.mjs"
 
@@ -85,12 +86,58 @@ else
 fi
 say ""
 
-# ---- 2. 写 profile 的 cordis.patch.yml ----
-say "[2/4] 挂进模块图：$PATCH_YML"
+# ---- 2. 挂进模块图 ----
+# 官方机制：profile 的 package.json 声明依赖 → pnpm 装进 profiles/web/node_modules
+# → cordis.patch.yml 里用裸名引用才解析得到。
+#
+# 只写 cordis.patch.yml 不写 package.json 依赖 = 引擎报
+#   failed to import: ModuleNotFoundError: Cannot find package 'dsh-genn-go'
+# 然后整个条目 inactive（实测在手机上就是这样，插件永远起不来）。
+#
+# 两条路径都做：
+#   A. 有 pnpm 且能联网 → 走官方 dsh plugin add（最正规）
+#   B. 没有 pnpm / 离线 → 手工建 node_modules 软链（等价结果，不依赖网络）
+say "[2/4] 挂进模块图：$PROFILE_DIR"
 if [ "$DRY" -eq 1 ]; then
-  say "  [dry] 若无 dsh-genn-go 条目则追加 insert"
+  say "  [dry] 写 $PROFILE_PKG 的 dependencies: dsh-genn-go = file:$NATIVE_DIR"
+  say "  [dry] 在 $PROFILE_DIR/node_modules 建 dsh-genn-go 软链"
+  say "  [dry] 若无条目则往 $PATCH_YML 追加 insert"
 else
   mkdir -p "$PROFILE_DIR"
+
+  # 2A. package.json 里声明 file: 依赖（pnpm 认这个形态）
+  # 文件不存在就新建一个最小 profile 清单：官方 profile 一定有它，
+  # 但「手工建的目录」或「刚清过」时可能没有，这时跳过会让 dsh plugin 更新时丢依赖。
+  "$NODE_BIN" -e '
+    const fs = require("fs");
+    const path = require("path");
+    const [pkgPath, depName, depPath] = process.argv.slice(1);
+    let pkg = {};
+    if (fs.existsSync(pkgPath)) {
+      try { pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8")); } catch { pkg = {}; }
+    } else {
+      pkg = { name: "dsh-profile-web", private: true, dsh: { profile: { bundles: ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app"] } } };
+      fs.mkdirSync(path.dirname(pkgPath), { recursive: true });
+    }
+    pkg.dependencies = pkg.dependencies || {};
+    pkg.dependencies[depName] = "file:" + depPath;
+    fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n", "utf8");
+    console.log("  dependencies." + depName + " = file:" + depPath);
+  ' "$PROFILE_PKG" "dsh-genn-go" "$NATIVE_DIR"
+
+  # 2B. 直接在 node_modules 建软链：不依赖 pnpm 与网络，效果等价
+  NM="$PROFILE_DIR/node_modules"
+  mkdir -p "$NM"
+  rm -rf "$NM/dsh-genn-go"
+  if ln -s "$NATIVE_DIR" "$NM/dsh-genn-go" 2>/dev/null; then
+    say "  已建软链 $NM/dsh-genn-go → $NATIVE_DIR"
+  else
+    # Windows / 无软链权限：退回复制（体积 1.3 MB，可接受）
+    cp -R "$NATIVE_DIR" "$NM/dsh-genn-go"
+    say "  软链失败，已复制到 $NM/dsh-genn-go"
+  fi
+
+  # 2C. cordis.patch.yml 里的 insert 条目
   if [ ! -f "$PATCH_YML" ]; then
     cat > "$PATCH_YML" <<YAML
 - insert:
@@ -99,7 +146,7 @@ else
 YAML
     say "  已新建 $PATCH_YML"
   elif grep -q "dsh-genn-go" "$PATCH_YML"; then
-    say "  已存在，跳过"
+    say "  cordis.patch.yml 已存在条目，跳过"
   else
     {
       echo ""
