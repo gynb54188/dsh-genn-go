@@ -239,6 +239,62 @@ test('deferred 动作符合上限（label ≤16 字、timeoutMs ≤60s）', asyn
   }
 })
 
+test('视图里不能出现 kv 节点 —— App 不认，会报「插件界面有误」', async () => {
+  const V = await import('../lib/view.js')
+  const v = V.buildView(tmp())
+  const found = []
+  const walk = (ns) => {
+    for (const n of ns || []) {
+      if (!n || typeof n !== 'object') continue
+      if (n.type === 'kv') found.push('kv')
+      if (Array.isArray(n.children)) walk(n.children)
+      if (Array.isArray(n.items)) for (const it of n.items) if (it && Array.isArray(it.children)) walk(it.children)
+    }
+  }
+  walk(v.children || [])
+  if (v.type === 'tabs') for (const it of v.items) walk(it.children)
+  assert.deepEqual(found, [], 'kv 节点不存在于 App 的渲染器里，键值对要用 text 拼')
+})
+
+test('视图节点类型全部在 App 的 8 种白名单内', async () => {
+  const V = await import('../lib/view.js')
+  const v = V.buildView(tmp())
+  // 从 dsh-purge-go 的 dshgo.js 统计出来的真实类型，不是猜的
+  const ALLOWED = new Set(['text', 'actions', 'callout', 'stack', 'collapsible', 'divider', 'metric', 'tabs'])
+  const bad = new Set()
+  const walk = (ns) => {
+    for (const n of ns || []) {
+      if (!n || typeof n !== 'object') continue
+      if (n.type && !ALLOWED.has(n.type)) bad.add(n.type)
+      if (Array.isArray(n.children)) walk(n.children)
+      if (Array.isArray(n.items)) for (const it of n.items) if (it && Array.isArray(it.children)) walk(it.children)
+    }
+  }
+  walk(v.children || [])
+  if (v.type === 'tabs') for (const it of v.items) walk(it.children)
+  assert.deepEqual([...bad], [], '用了 App 不认的节点类型：' + [...bad].join(', '))
+})
+
+test('tabs 视图用 v:2 且 items 里是 label/children（没有 id）', async () => {
+  const V = await import('../lib/view.js')
+  const home = tmp()
+  // 伪造一个支持 v2 的 runtime.json
+  const dir = path.join(home, 'dsh-app')
+  fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(path.join(dir, 'runtime.json'), JSON.stringify({ dshGoBridge: '2.4.0' }))
+
+  const v = V.buildView(home)
+  assert.equal(v.v, 2, 'v2 桥接应该给 tabs 视图')
+  assert.equal(v.type, 'tabs')
+  assert.ok(Array.isArray(v.items) && v.items.length > 0, 'tabs 要有 items')
+  for (const it of v.items) {
+    assert.ok(it.label, 'tab 要有 label')
+    assert.ok(Array.isArray(it.children), 'tab 要有 children')
+    assert.equal(it.id, undefined, 'tab 不该有 id（App 不认）')
+  }
+  assert.equal(v.title, undefined, 'tabs 根节点不写 title（App 外层已有标题）')
+})
+
 test('strip 正常时返回空串（状态条自己隐藏）', async () => {
   const V = await import('../lib/view.js')
   const home = tmp()
