@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
+import { fileURLToPath } from 'node:url'
 
 import { looksLikeRefusal, scrubMessages, voidNoteFor, installScrub, uninstallScrub } from '../lib/scrub.js'
 import { shouldRecover, pickSinglePoint, RECOVER_DEFAULTS } from '../lib/recover.js'
@@ -349,7 +350,10 @@ test('targetFiles 对预设组落到 dsh-base/.agent-presets', () => {
 })
 
 test('补丁表结构自检：72 条、无桌面专属组、反向 3 条', () => {
-  const patches = core.loadPatches('E:/工作区/dsh-genn-go/patches/patches.json')
+  // 用测试文件自己的位置推仓库根，不能硬编码绝对路径——
+  // 这条测试在 Windows 与 Android（proot）上都要能跑。
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+  const patches = core.loadPatches(path.join(repoRoot, 'patches', 'patches.json'))
   assert.equal(patches.length, 72)
   const desktop = ['desktop-shell', 'hooks-claude-code', 'hooks-codex', 'pi-ai-anthropic-messages', 'preset-liangshen', 'auto-review']
   for (const p of patches) {
