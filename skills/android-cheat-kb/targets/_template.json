@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "pkg": "com.example.game",
+  "game_version": "0.0.0",
+  "so": "libil2cpp.so",
+  "so_crc": "00000000",
+  "page_size": 4096,
+  "verified_at": "YYYY-MM-DD",
+  "offsets": [
+    {
+      "name": "local_player",
+      "kind": "static",
+      "module": "libil2cpp.so",
+      "offset": "0x0",
+      "type": "ptr",
+      "authority": "client",
+      "verified": false,
+      "note": "单例指针，偏移待实测"
+    },
+    {
+      "name": "player_pos",
+      "kind": "chain",
+      "chain": ["local_player", "+0x0", "+0x0"],
+      "type": "vec3",
+      "authority": "client",
+      "verified": false,
+      "note": "指针链，每级偏移待实测"
+    },
+    {
+      "name": "player_hp",
+      "kind": "chain",
+      "chain": ["local_player", "+0x0"],
+      "type": "f32",
+      "authority": "mixed",
+      "verified": false,
+      "note": "血量，服务端复算"
+    },
+    {
+      "name": "camera_matrix",
+      "kind": "sig",
+      "sig": "00 00 00 00 00 00 00 00 ? ? ? ? ? ? ? ?",
+      "type": "mat4",
+      "authority": "client",
+      "verified": false,
+      "note": "特征码待采集"
+    }
+  ]
+}

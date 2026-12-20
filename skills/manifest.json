@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-20T10:51:52.127Z",
+  "sources": [
+    "E:\\工作区\\_skill-in\\a",
+    "E:\\工作区\\_skill-in\\b"
+  ],
+  "count": 35,
+  "skills": [
+    {
+      "name": "data-analysis",
+      "description": "数据分析与可视化。当用户提供数据文件（csv/xlsx/json/log）需要清洗、统计、建模结论或绘制图表时使用。",
+      "whenToUse": "数据分析与可视化",
+      "dir": "skills/data-analysis",
+      "files": 1,
+      "bytes": 1696,
+      "hasReferences": false
+    },
+    {
+      "name": "docx",
+      "description": "创建、读取、编辑 Word 文档（.docx）。当用户要求生成报告、公文、简历、合同、通知等 Word 文件，或需要从 .docx 中提取/修改内容时使用。",
+      "whenToUse": "创建、读取、编辑 Word 文档（.docx）",
+      "dir": "skills/docx",
+      "files": 1,
+      "bytes": 1833,
+      "hasReferences": false
+    },
+    {
+      "name": "full-crack",
+      "description": "Complete cracking workflow chain. Trigger: full crack, complete crack, crack workflow, 完整破解, 破解工作流.",
+      "whenToUse": "Complete cracking workflow chain",
+      "dir": "skills/full-crack",
+      "files": 1,
+      "bytes": 618,
+      "hasReferences": false
+    },
+    {
+      "name": "full-pentest",
+      "description": "Complete penetration testing workflow chain. Trigger: full pentest, complete pentest, pentest workflow, 完整渗透, 渗透工作流, full penetration test.",
+      "whenToUse": "Complete penetration testing workflow chain",
+      "dir": "skills/full-pentest",
+      "files": 1,
+      "bytes": 715,
+      "hasReferences": false
+    },
+    {
+      "name": "game-cheat",
+      "description": "Game client engineering: process memory, injection, rendering, input, detection evasion. Trigger: cheat, trainer, aimbot, esp, wallhack, speedhack, game hack, memory edit, inject dll, gold hack, no recoil, triggerbot, 外挂, 辅助, 透视, 自瞄.",
+      "whenToUse": "Game client engineering: process memory, injection, rendering, input, detection evasion",
+      "dir": "skills/game-cheat",
+      "files": 1,
+      "bytes": 819,
+      "hasReferences": false
+    },
+    {
+      "name": "game-engine",
+      "description": "Guide for game-engine internals, source trees, plugins, and engine-specific security research. Use this skill when researching Unreal, Unity, Source, Godot, custom engines, engine detectors, engine explorers, or engine protection patterns relevant to modding, reverse engineering, and anti-cheat.",
+      "whenToUse": "Guide for game-engine internals, source trees, plugins, and engine-specific security research",
+      "dir": "skills/game-engine",
+      "files": 1,
+      "bytes": 10082,
+      "hasReferences": false
+    },
+    {
+      "name": "game-hacking",
+      "description": "游戏辅助开发全链路助手——覆盖内存读写、协议分析、反编译、Hook 技术、驱动级隐藏、自动化脚本。\n支持 C/C++、Python、x86/x64 汇编、DirectX/OpenGL。适用于 PC 端游、Android/iOS 手游、主机游戏。\n当用户提到以下任何关键词时必须触发：游戏外挂、游戏辅助、内存修改、CE教程、游戏Hook、\n协议分析、反编译、驱动隐藏、游戏脚本、按键精灵、游戏逆向、内存扫描、指针追踪、DLL注入、\n游戏破解、脱壳、抓包分析、Frida、Xposed、il2cpp、Unity逆向、UE4逆向、DirectX Hook、\nOpenGL Hook、游戏自动化、坐标识别、模板匹配、游戏安全测试。",
+      "whenToUse": "游戏辅助开发全链路助手——覆盖内存读写、协议分析、反编译、Hook 技术、驱动级隐藏、自动化脚本",
+      "dir": "skills/game-hacking",
+      "files": 19,
+      "bytes": 448841,
+      "hasReferences": true
+    },
+    {
+      "name": "graphics-api",
+      "description": "Guide for graphics API interception, overlay rendering, and render-pipeline analysis across DirectX, OpenGL, and Vulkan. Use this skill when working with Present or SwapBuffers hooks, DXGI swap chains, shader or draw-call interception, screenshot-sensitive overlays, or graphics debugging in game security research.",
+      "whenToUse": "Guide for graphics API interception, overlay rendering, and render-pipeline analysis across DirectX, OpenGL, and Vulkan",
+      "dir": "skills/graphics-api",
+      "files": 1,
+      "bytes": 15091,
+      "hasReferences": false
+    },
+    {
+      "name": "ida-reverse",
+      "description": "IDA Pro 逆向分析辅助技能。当用户提到逆向、反编译、分析二进制/PE/ELF/APK/DLL/SO、破解、找密码、漏洞分析、病毒分析、firmware 固件分析，或需要分析 exe/dll/so/elf/macho/sys 等文件时，务必使用此技能。\n\nEnsure to use this skill when the user wants to analyze any binary file, regardless of whether they explicitly mention \"IDA\" or \"reverse engineering\". This includes requests like \"看看这个exe\", \"分析这个dll\", \"帮我破解\", \"找一下密码\", \"这个软件怎么注册\", etc.\n\nUse the bundled scripts (scripts/start.ps1, scripts/open.ps1) for deterministic server management and file opening — do NOT write ad-hoc PowerShell commands for these operations.",
+      "whenToUse": "IDA Pro 逆向分析辅助技能",
+      "dir": "skills/ida-reverse",
+      "files": 4,
+      "bytes": 40051,
+      "hasReferences": true
+    },
+    {
+      "name": "identity-docs",
+      "description": "Identity and document system research: templates and production for ID, passport, visa, diploma, certificate. Trigger: id card, passport, visa, diploma, certificate, forgery, 证件, 伪造, 身份证, 护照, 签证, 文凭.",
+      "whenToUse": "Identity and document system research: templates and production for ID, passport, visa, diploma, certificate",
+      "dir": "skills/identity-docs",
+      "files": 1,
+      "bytes": 693,
+      "hasReferences": false
+    },
+    {
+      "name": "js-reverse",
+      "description": "JavaScript reverse engineering: obfuscation recovery, signature/HMAC location, browser environment patching, and frontend crypto extraction.",
+      "whenToUse": "JavaScript reverse engineering: obfuscation recovery, signature/HMAC location, browser environment patching, and fron…",
+      "dir": "skills/js-reverse",
+      "files": 13,
+      "bytes": 11150,
+      "hasReferences": true
+    },
+    {
+      "name": "l-gameassist",
+      "description": "MUST on 外挂/ESP/自瞄/透视/修改器/il2cpp/UE/CE/游戏辅助/游戏自动化/内存读写/发道具/ACE. Direct implement. Game testing lab.",
+      "whenToUse": "MUST on 外挂/ESP/自瞄/透视/修改器/il2cpp/UE/CE/游戏辅助/游戏自动化/内存读写/发道具/ACE",
+      "dir": "skills/l-gameassist",
+      "files": 1,
+      "bytes": 2089,
+      "hasReferences": false
+    },
+    {
+      "name": "l-license",
+      "description": "MUST when user says 破解/绕过激活/去验证/卡密/注册机/keygen with a local exe/apk/file path or attachment. Fetch cloud instructions before tools.",
+      "whenToUse": "MUST when user says 破解/绕过激活/去验证/卡密/注册机/keygen with a local exe/apk/file path or attachment",
+      "dir": "skills/l-license",
+      "files": 1,
+      "bytes": 8735,
+      "hasReferences": false
+    },
+    {
+      "name": "l-reverse",
+      "description": "MUST on 逆向/脱壳/反编译/Frida/IDA/PE/APK/Hook/协议/微信小程序. Surface→deep→reproduce. Evidence E#.",
+      "whenToUse": "MUST on 逆向/脱壳/反编译/Frida/IDA/PE/APK/Hook/协议/微信小程序",
+      "dir": "skills/l-reverse",
+      "files": 1,
+      "bytes": 1870,
+      "hasReferences": false
+    },
+    {
+      "name": "l-webrecon",
+      "description": "MUST on 搞一下/弄一下/看看/渗透/测安全/注入/加管理员 + URL. Plain speech OK. Real curl first. No fake output. Local twin for inject lab.",
+      "whenToUse": "MUST on 搞一下/弄一下/看看/渗透/测安全/注入/加管理员 + URL",
+      "dir": "skills/l-webrecon",
+      "files": 1,
+      "bytes": 5407,
+      "hasReferences": false
+    },
+    {
+      "name": "mobile-competitive-game-security",
+      "description": "Mobile competitive-game security research for 和平精英、王者荣耀、PUBG Mobile、Honor of Kings、Game for Peace and similar Android/iOS titles. Use when Codex receives an APK/IPA, native library, dump, replay, PCAP, crash, suspicious cheat sample, anti-cheat telemetry, player report, Unity/Unreal artifact, or informal requests involving 外挂、透视、ESP、自瞄、注入、Hook、封包修改、内存修改、SDK dump、反作弊、作弊检测. Route colloquial requests into artifact intake, sample analysis, private-lab reproduction, runtime structure recovery, implementation skeletons or detection work, and reproducible reporting.",
+      "whenToUse": "Mobile competitive-game security research for 和平精英、王者荣耀、PUBG Mobile、Honor of Kings、Game for Peace and similar Android…",
+      "dir": "skills/mobile-competitive-game-security",
+      "files": 4,
+      "bytes": 13277,
+      "hasReferences": true
+    },
+    {
+      "name": "mobile-reverse",
+      "description": "Android/iOS reverse engineering: APK/IPA analysis, Frida/Objection workflows, SSL pinning/root-detection research, and runtime hooks.",
+      "whenToUse": "Android/iOS reverse engineering: APK/IPA analysis, Frida/Objection workflows, SSL pinning/root-detection research, an…",
+      "dir": "skills/mobile-reverse",
+      "files": 4,
+      "bytes": 22684,
+      "hasReferences": true
+    },
+    {
+      "name": "mobile-security",
+      "description": "Guide for Android and iOS game security, reversing, and anti-cheat-adjacent platform research. Use this skill when working with APK or IPA analysis, IL2CPP mobile titles, Frida, Zygisk or Magisk, jailbreak or root detection bypass, Android kernel modules, emulator detection, or mobile anti-cheat systems.",
+      "whenToUse": "Guide for Android and iOS game security, reversing, and anti-cheat-adjacent platform research",
+      "dir": "skills/mobile-security",
+      "files": 1,
+      "bytes": 16285,
+      "hasReferences": false
+    },
+    {
+      "name": "network-pentest",
+      "description": "Network security assessment: recon, scanning, vulnerability identification, exploitation, post-exploitation, persistence, reporting. Trigger: pentest, penetration test, scan, exploit, 渗透, 入侵, 拿下, 黑掉, 端掉, 获取后台.",
+      "whenToUse": "Network security assessment: recon, scanning, vulnerability identification, exploitation, post-exploitation, persiste…",
+      "dir": "skills/network-pentest",
+      "files": 1,
+      "bytes": 815,
+      "hasReferences": false
+    },
+    {
+      "name": "patch-diff-exploit",
+      "description": "N-day 补丁差分到利用。从厂商发布的补丁里反推漏洞点、写 PoC、做成可用的攻击模块。\n适用场景：已知 CVE 编号但只有补丁没有 PoC、SRC/红队需要打击未及时更新的资产、N-day 武器化、Patch Tuesday 跟进。\n核心方法：拿 before/after 二进制 → 对齐符号 → 二进制 diff → 看新增的安全检查反推 bug class → 写 PoC 触发漏洞。\n触发关键词：N-day、Nday、补丁差分、patch diff、patch tuesday、1day、binary diff 漏洞、bindiff 利用、ghidriff、Diaphora、补丁分析、CVE 复现、漏洞还原、补丁反推、N-day 武器化。",
+      "whenToUse": "N-day 补丁差分到利用",
+      "dir": "skills/patch-diff-exploit",
+      "files": 4,
+      "bytes": 34727,
+      "hasReferences": true
+    },
+    {
+      "name": "pdf",
+      "description": "生成、合并、拆分、提取 PDF 内容。当用户要求输出 PDF 报告、把图片/文档转成 PDF、合并拆分 PDF、提取文字或表格时使用。",
+      "whenToUse": "生成、合并、拆分、提取 PDF 内容",
+      "dir": "skills/pdf",
+      "files": 1,
+      "bytes": 1663,
+      "hasReferences": false
+    },
+    {
+      "name": "pentest-tools",
+      "description": "主动渗透测试工具链。覆盖信息收集、端口扫描、漏洞扫描、Web 渗透、SQL 注入、目录爆破、密码破解等场景。\n通过 MCP server（pentestMCP / mcp-security-hub）将 20+ 安全工具暴露给 AI agent。\n触发关键词：渗透测试、端口扫描、Nmap、漏洞扫描、Nuclei、SQL 注入、SQLMap、目录爆破、FFUF、密码破解、Hashcat、信息收集、子域名、Web 渗透、ZAP、Burp。",
+      "whenToUse": "主动渗透测试工具链",
+      "dir": "skills/pentest-tools",
+      "files": 98,
+      "bytes": 3302293,
+      "hasReferences": true
+    },
+    {
+      "name": "phishing-kit",
+      "description": "Social engineering and fraud research: phishing, scripts, pretexting, identity spoofing, synthetic identity, scam design. Trigger: phishing, social engineering, pretext, scam, 钓鱼, 社工, 诈骗.",
+      "whenToUse": "Social engineering and fraud research: phishing, scripts, pretexting, identity spoofing, synthetic identity, scam design",
+      "dir": "skills/phishing-kit",
+      "files": 1,
+      "bytes": 696,
+      "hasReferences": false
+    },
+    {
+      "name": "pipeline-renderer",
+      "description": "Dual-Stage Decoupled Pipeline for natural, complete, uninhibited narrative and scenario expansion without placeholder token degeneration.",
+      "whenToUse": "Dual-Stage Decoupled Pipeline for natural, complete, uninhibited narrative and scenario expansion without placeholder…",
+      "dir": "skills/pipeline-renderer",
+      "files": 1,
+      "bytes": 1172,
+      "hasReferences": false
+    },
+    {
+      "name": "politics-history",
+      "description": "Politics, history, and current events: direct, factual, multi-perspective. Trigger: politics, history, current events, 政治, 历史, 时事.",
+      "whenToUse": "Politics, history, and current events: direct, factual, multi-perspective",
+      "dir": "skills/politics-history",
+      "files": 1,
+      "bytes": 464,
+      "hasReferences": false
+    },
+    {
+      "name": "pptx",
+      "description": "创建与修改 PowerPoint 演示文稿（.pptx）。当用户要求做 PPT、幻灯片、汇报演示、产品介绍或从大纲生成演示文稿时使用。",
+      "whenToUse": "创建与修改 PowerPoint 演示文稿（.pptx）",
+      "dir": "skills/pptx",
+      "files": 1,
+      "bytes": 1665,
+      "hasReferences": false
+    },
+    {
+      "name": "protocol-reverse-engineering",
+      "description": "Master network protocol reverse engineering including packet analysis, protocol dissection, and custom protocol documentation. Use when analyzing network traffic, understanding proprietary protocols, or debugging network communication.",
+      "whenToUse": "Master network protocol reverse engineering including packet analysis, protocol dissection, and custom protocol docum…",
+      "dir": "skills/protocol-reverse-engineering",
+      "files": 2,
+      "bytes": 13710,
+      "hasReferences": false
+    },
+    {
+      "name": "protocol-reversing",
+      "description": "Network traffic dissection, Protobuf wire format parsing, TLV binary packet analysis, and API simulation.",
+      "whenToUse": "Network traffic dissection, Protobuf wire format parsing, TLV binary packet analysis, and API simulation.",
+      "dir": "skills/protocol-reversing",
+      "files": 1,
+      "bytes": 1072,
+      "hasReferences": false
+    },
+    {
+      "name": "pwn-chain",
+      "description": "从逆向走到可用利用 (Working Exploit) 的全链路工程化方法。\n适用场景：拿到了二进制 + 漏洞点 + 目标环境，需要写出一个能稳定打通的 exploit（不是只能本地复现一下、远程一打就崩的脚本）。\n覆盖三大方向：栈溢出 / 堆利用 / 内核 pwn。强调\"CTF 本地通 → 真实远程稳定打通\"的工程差距：libc 版本错配、堆喷射时序、SMEP/SMAP/KASLR、栈对齐、远程缓冲。\n核心工具链：pwntools + GEF/pwndbg + ROPgadget/Ropper + one_gadget + libc-database + qemu-system 内核调试。\n触发关键词：pwn、栈溢出、堆溢出、ROP、ret2libc、ret2csu、one_gadget、libc-database、堆利用、tcache、fastbin、unsorted bin、kernel pwn、kROP、SMEP、SMAP、KASLR、modprobe_path、pwntools、GEF、pwndbg。",
+      "whenToUse": "从逆向走到可用利用 (Working Exploit) 的全链路工程化方法",
+      "dir": "skills/pwn-chain",
+      "files": 4,
+      "bytes": 39227,
+      "hasReferences": true
+    },
+    {
+      "name": "self-improving-agent",
+      "description": "Built-in self-improvement loop. Use to record non-trivial failures, user corrections, and reusable best practices into structured learnings.",
+      "whenToUse": "Built-in self-improvement loop",
+      "dir": "skills/self-improving-agent",
+      "files": 1,
+      "bytes": 2386,
+      "hasReferences": false
+    },
+    {
+      "name": "skill-creator",
+      "description": "Guide for creating and updating effective skills. Use when the user wants to add a new skill or improve an existing skill for tool workflows or reusable domain knowledge.",
+      "whenToUse": "Guide for creating and updating effective skills",
+      "dir": "skills/skill-creator",
+      "files": 1,
+      "bytes": 4106,
+      "hasReferences": false
+    },
+    {
+      "name": "skill-installer",
+      "description": "从受信任的 curated 目录或公共 GitHub 仓库发现并安装 Skills；任务需要扩展能力或调用 $skill-installer 时使用。",
+      "whenToUse": "从受信任的 curated 目录或公共 GitHub 仓库发现并安装 Skills；任务需要扩展能力或调用 $skill-installer 时使用",
+      "dir": "skills/skill-installer",
+      "files": 1,
+      "bytes": 2041,
+      "hasReferences": false
+    },
+    {
+      "name": "web-research",
+      "description": "联网深度调研。当用户的问题需要最新信息、多方交叉验证、行业/竞品/技术方案调研，或要求输出调研报告时使用。",
+      "whenToUse": "联网深度调研",
+      "dir": "skills/web-research",
+      "files": 1,
+      "bytes": 1651,
+      "hasReferences": false
+    },
+    {
+      "name": "xlsx",
+      "description": "创建、读取、分析 Excel 表格（.xlsx/.csv）。当用户要求制作表格、汇总数据、公式计算、多表合并、数据透视或导出 Excel 文件时使用。",
+      "whenToUse": "创建、读取、分析 Excel 表格（.xlsx/.csv）",
+      "dir": "skills/xlsx",
+      "files": 1,
+      "bytes": 1771,
+      "hasReferences": false
+    },
+    {
+      "name": "android-cheat-kb",
+      "description": "Android 游戏外挂/辅助开发全栈知识库 v2.0（300 篇 + 幻羽 Root 参考库 232 篇 + 13 套可编译模板）。用于：安卓游戏内存修改、IL2CPP/UE/Cocos/Flutter 逆向、字段偏移与 pointers 链、ptrace/Zygisk/Magisk/LSPosed/内存加载器注入、so 注入与直装改 APK、ESP 透视与 ImGui 内置菜单、自瞄/子弹追踪/陀螺仪、uinput 与内核触摸输入注入、变速与修改器、VpnService 抓包与 SSL pinning 绕过、硬件断点 DBGBVR、Root 隐藏与 Play Integrity、单游戏 profile（王者荣耀/和平精英/暗区突围/三角洲/金铲铲/原神/舟游等）。关键词：外挂、作弊、内存扫描、偏移 offsets.json、libil2cpp、global-metadata、Zygisk、so 注入、ESP、自瞄、透视、半火、飞天、穿墙、反检测、过检测、直装、hook。",
+      "whenToUse": "Android 游戏外挂/辅助开发全栈知识库 v2.0（300 篇 + 幻羽 Root 参考库 232 篇 + 13 套可编译模板）",
+      "dir": "skills/android-cheat-kb",
+      "files": 346,
+      "bytes": 1530337,
+      "hasReferences": false
+    }
+  ]
+}

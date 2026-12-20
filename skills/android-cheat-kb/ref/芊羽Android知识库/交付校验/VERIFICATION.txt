@@ -1,0 +1,67 @@
+芊羽Android知识库 · ZIP 交付校验
+2026-12-05（Asia/Shanghai）
+
+BASELINE files=60, markdown=44, root_chapters=0, crc=OK, sha256=fa9a94287f9ac5da1b80098a98cd86734dad66d02c7eb516adc3d6c95003ee44
+检查项：相同 ZIP 读取、CRC、条目数量、Root 正文章节数和 SHA-256。
+
+DELIVERED files=377, markdown=290, detection_chapters=132, module_entries=106, crc=OK
+sha256=222e0a9299a606716cf1cf34566582da807d8498956abce362d2633185766bea
+bytes=30163485
+说明：该 SHA-256 为打包前计算的归档值。归档内含本文件，改动本文件会改变归档哈希，
+      因此交付时以重新打包后计算的值 + 本记录中的内容版本共同核对。
+解压后与工作文件逐字节核对 377 项，无缺失、无字节差异。
+
+> python -X utf8 tools/verify_kb.py
+exit=0
+stdout:
+PASS topics: 12 core + 30 additional, each with a source
+PASS local links: 992 occurrences across 288 documents
+INFO upstream website navigation: 8 references to documented online-only pages
+PASS upstream integrity: 93 files, 9 repository snapshots and their licenses
+PASS Agent query: Compose App -> architecture, Gradle/AGP and tests
+PASS Agent query: Magisk module -> post-fs-data.sh and service.sh stages
+PASS Agent query: ADB troubleshooting -> selected-device logcat and Perfetto
+PASS Root guide: 6 primary volumes and 1 cross-framework volume, 40 indexed chapters
+PASS Root detection guide: 12 volumes, 132 indexed chapters with freshness blocks
+PASS module library: 106 entries (90 resolved), 6 groups, 12 deep dives
+PASS sample APKs: three archives, DEX and Xposed scope metadata
+stderr:
+(empty)
+
+> python -X utf8 tools/fetch_module_meta.py --check
+exit=0
+说明：模块版本全部来自 modules.lock.json（tools/fetch_module_meta.py 实测写入），
+      目录页由 tools/render_module_catalog.py 从 lock 渲染，禁止手工填写版本。
+
+> python -X utf8 tools/root_samples.py verify
+exit=0
+stdout:
+PASS qianyu_lab_status.zip: reproducible ZIP, SHA-256 3c2ce359909c6c8794c0b74cc65d6db7a05463dfda095ec031c275ebc389834f
+PASS qianyu_lab_webui.zip: reproducible ZIP, SHA-256 83c90162a3f930b7f9c6ee3555332b67eef75ffb0e4744cd00dab46d81fd8254
+stderr:
+(empty)
+
+> sh 交付校验/ROLLBACK.sh archive.zip
+exit=0
+stdout:
+Restored SHA-256 fa9a94287f9ac5da1b80098a98cd86734dad66d02c7eb516adc3d6c95003ee44
+stderr:
+(empty)
+ROLLBACK files=60, markdown=44, root_chapters=0, crc=OK
+
+回滚脚本的行为：
+  1. 核对基础 ZIP 的 SHA-256（fa9a9428…），不匹配即退出；
+  2. 用结构校验识别交付包（CRC 通过 + 含 专题/Root检测与对抗/README.md）；
+  3. 把基础 ZIP 覆盖到目标副本。
+交付包无法在自身内部记录自己的 SHA-256（改动记录即改动归档），因此不再硬编码该值。
+解释器按 $PYTHON → python3 → python 顺序解析。
+
+交付方式变更说明
+上一版以「基础 ZIP + 二进制差分补丁」交付，补丁 4.5 MB。
+本版内容量增至 378 个文件（其中正文 132 篇、模块条目 106 个），二进制差分补丁膨胀至 44 MB，
+超过整包体积，失去意义。因此本版改为整包交付：
+  1. 不再提供 Root专题版.patch；
+  2. ROLLBACK.sh 仍可用：核对两个归档 SHA-256 后，把旧版 ZIP 覆盖到目标副本；
+  3. 恢复目标是旧版 ZIP（fa9a9428…），不是本版。
+恢复脚本要求 Python，读取交付校验目录上一级的旧版 ZIP，并在替换前核对两个归档的 SHA-256。
+专题、Shell、Chromium、APK 验签的详情见专题版 ZIP 内的 VERIFICATION.txt。

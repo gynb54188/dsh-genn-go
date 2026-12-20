@@ -351,11 +351,13 @@ test('strip 返回对象 { text, icon, tone }，不是字符串', async () => {
   assert.equal(s.icon, 'warning')
 })
 
-test('开启后 strip 回归空文本（状态条自己隐藏）', async () => {
+test('开启后 strip 显示「破甲已开启」绿字胶囊', async () => {
   const V = await import('../lib/view.js')
   const st = await import('../lib/state.js')
   const home = tmp()
   st.writeState(home, { enabled: true })
   const s = V.buildStrip(home)
-  assert.equal(s.text, '', '已开启且正常时不该出字')
+  assert.match(s.text, /破甲已开启/, '开启后应显示破甲已开启')
+  assert.equal(s.tone, 'good')
+  assert.equal(s.icon, 'shield')
 })

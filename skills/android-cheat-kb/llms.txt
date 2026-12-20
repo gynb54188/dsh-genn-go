@@ -1,0 +1,71 @@
+# llms.txt — Android 游戏外挂开发知识库 · Agent 任务路由
+
+> 用法：按「我要做什么」直接跳到对应文件。每行格式 `意图 → 文件 :: 关键产出`。
+> 全书结构规范见 README.md；前置知识块格式为「适用版本 / 时效 / 核对日期 / 前置条件」。
+
+## 0. 起手三件事
+- 新目标进场、环境判定 → core/00-环境与工具链.md :: recon 清单、KMI 判定、编译参数
+- 拿到包名、要摸内存布局 → core/01-侦察-进程与内存地图.md :: maps 解析器、模块基址、读写通道
+- 要找某个数值 → core/02-数值定位-公式化与模糊搜索.md :: 精确/模糊/群组/联合扫描、指针链
+
+## 1. 数据在哪（引擎）
+- Unity / IL2CPP 手游（王者、和平、暗区、三角洲、金铲铲多为 Unity） → engines/unity-il2cpp.md :: metadata 提取、dump、字段偏移、调托管方法
+- UE4/UE5 手游（三角洲部分模式、暗区突围：无限、部分 MMO） → engines/unreal.md :: GNames、GUObjectArray、UWorld 链、W2S
+- Cocos2d-x / Lua / JS（万象棋等棋牌、部分卡牌） → engines/cocos-lua-js.md :: lua_State 遍历、脚本函数替换
+- Flutter（部分工具类、部分新游） → engines/flutter-dart.md :: libapp.so、snapshot、ObjectPool
+- 纯 C/C++ 自研引擎 → engines/native-cpp.md :: 结构体识别、vtable、符号剥离对抗
+- 2D 格子/牌面/精灵坐标 → engines/2d-sprite-render.md :: 格子↔世界↔屏幕换算、UI 坐标系
+
+## 2. 怎么进去（启动形态）
+- 独立可执行、零依赖 → launch/01-ELF独立程序.md
+- 打包分发、落地即删 → launch/02-Shell自解压程序.md
+- Magisk 模块（开机常驻、systemless） → launch/03-Magisk模块.md
+- Zygisk 模块（Zygote 注入、Java+native 双栈） → launch/04-Zygisk模块.md
+- so 注入（ptrace/dlopen，最通用） → launch/05-so注入.md
+- 直装：改 so / 改 APK 重打包 → launch/06-直装-改so改APK.md
+- 框架跨进程（LSPosed、VirtualApp） → launch/07-框架跨进程.md
+- VPN 网络层封包（VpnService + tun） → launch/08-VPN网络层封包.md
+- 内核模块（LKM / KernelSU 模块） → launch/09-内核模块.md
+- 无障碍 + Shizuku/ADB（免 root 操作类） → launch/10-无障碍与Shizuku.md
+- 内存加载器（零落地 so/dex） → launch/11-内存加载器.md
+- uinput 虚拟设备 / 悬浮窗云控 → launch/12-uinput与悬浮窗云控.md
+
+## 3. 功能怎么写
+- 透视、ESP、雷达、物资、牌面 → features/A-信息类.md
+- 自瞄、陀螺仪、扳机、弹道预测 → features/B-瞄准类.md
+- 子弹追踪、半火、全火、射速、伤害 → features/C-战斗类.md
+- 加速、飞天、穿墙、自动走位、挂机 → features/D-移动与玩法类.md
+- 内置菜单、云控、自检、指纹、多开、反截图 → features/E-系统类.md
+
+## 4. 底层与对抗
+- Hook 与注入全链路（inline/PLT/Java/双栈） → core/03-Hook与注入全链路.md
+- 反检测（maps、frida、Xposed、完整性、Play Integrity） → core/04-反检测与隐蔽工程.md；深层卷 → ref/芊羽Android知识库/专题/Root检测与对抗/README.md
+- 内核模块与硬件断点（DBGBVR、perf_event） → core/05-内核模块与硬件断点.md
+- 内核触摸与输入注入（/dev/input、uinput、InputDispatcher） → core/06-输入注入-内核触摸与uinput.md
+- 绘制与内置菜单（EGL、ImGui、覆盖层） → core/07-绘制-ESP与内置菜单.md
+- 自瞄数学与陀螺仪 Hook → core/08-自瞄-陀螺仪Hook与弹道.md
+- 修改器与变速 → core/09-修改器-扫描与变速.md
+- 协议逆向与服务端权威边界 → core/10-协议逆向与服务端权威.md
+
+## 5. 工程与交付
+- 12 阶段流水线、验收清单、失败回退 → core/11-工程化SOP-Agent流水线.md
+- 单游戏偏移表 schema → targets/_schema.md
+- 品类级"值得改的 10 个数据" → genres/README.md
+- 代码骨架 → templates/README.md
+
+## 5b. 深度专项（要照着写代码时看这里）
+- FPS 数据链/骨骼/后坐力/塔科夫 → deepdive/FPS专项强化.md
+- MOBA 视野裁剪/CD/小地图/摇杆 → deepdive/MOBA专项强化.md
+- 判定圈数学/动态圈/平滑/自定义速度/人类化 → deepdive/瞄准系统-判定圈与平滑.md
+- 子弹追踪/拦截点解算/半火全火 → deepdive/子弹追踪.md
+- 悬浮窗 UI/分区触控/配置持久化 → deepdive/悬浮窗UI强化.md
+- 逆向 so 定位反作弊检测点/绕过矩阵 → deepdive/防封-逆向so找检测.md
+- so 注入完整实现（符号解析/远程 dlopen） → deepdive/注入so-ARM64.md
+- ARM64 通用 Shell 自解压（无依赖/memfd） → deepdive/shell自解压-ARM64.md
+
+## 6. 常用交叉入口（ref 库）
+- Root 框架（Magisk/KernelSU/LSPosed/APatch） → ref/芊羽Android知识库/专题/Root生态/README.md
+- 隐藏与反检测 147 篇 → ref/芊羽Android知识库/专题/Root检测与对抗/README.md
+- 模块库 106 条 → ref/芊羽Android知识库/专题/Root模块库/README.md
+- 设备标识与指纹 → ref/芊羽Android知识库/专题/Root检测与对抗/06-设备标识/README.md
+- 强校验与重打包 → ref/芊羽Android知识库/专题/Root检测与对抗/08-强校验与篡改/README.md

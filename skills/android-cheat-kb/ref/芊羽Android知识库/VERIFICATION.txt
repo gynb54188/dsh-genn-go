@@ -1,0 +1,166 @@
+芊羽Android知识库 · Root 专题版验收
+2026-12-05（Asia/Shanghai）
+
+范围
+六个主卷分别为 Magisk 模块、KernelSU、LSPosed、WebUI、APatch、Magisk Alpha，每卷六篇中文正文。另有四篇跨框架回归与排错文档。
+Root 检测与对抗 12 卷 147 篇：检测面 8、规避手法 10、系统分区 28、平台私有分区 10、Hook 系统 7、注入与进程 8、设备标识 8、BL 与 TEE 8、强校验与篡改 8、AVB 与验证启动 10、OEM 与 ROM 差异 17、隐藏 Root 10、文件系统与目录 15。另附分区全量总表。
+系统分区卷讲块设备（boot／super／vbmeta 等）；文件系统与目录卷讲挂载后的目录树（/、/system、/vendor、/data、/sdcard、/mnt、/etc、/proc、/dev、/apex、/persist、/cache、/config 等）。两者分工明确，不重复。
+分区与目录的职责、结构、权限、链接目标以 AOSP 官方文档、Android Developers 文档与内核手册为依据；官方文档未覆盖的条目标「文档未记载」，不臆测。
+Root 模块库 106 个条目，版本全部由 tools/fetch_module_meta.py 实测写入 modules.lock.json；90 个解析到 tag，16 个为源码型仓库标「待核实」。深挖 12 篇。
+每篇正文带「适用版本 / 时效 / 核对日期」块，核对日期 2026-12-05。旧方案进淘汰清单并标注时间。
+旧版 Android 基础索引作为入口保留。上游文件保留原字节、许可证及提交哈希。
+真机用例 T05 至 T09 的结果为 NOT_RUN。当前证据来自主机 Shell、Chromium、Android SDK 编译验签和文件校验。
+
+基线与构建材料
+参考包 SHA-256 102734028022c10c68fe9ae2620d4e5fdf0578807762c854a83c7f9a67920018
+旧版 ZIP SHA-256 fa9a94287f9ac5da1b80098a98cd86734dad66d02c7eb516adc3d6c95003ee44
+Google 平台 37.0 r02 的 android.jar SHA-256 bf1b4387cc7ca94fc6ef684f040d9d16fbf16248e181819f020736ea2053f177
+Android Build Tools 36.1.0，libxposed API 102.0.0。构建命令见样例/LSPosed作用域/README.md。
+APK 首次构建在 AAPT2 读取中文绝对资源路径时退出 1，调整为临时目录内的相对路径后，三个目标均构建并验签。
+Playwright 默认解析的 Chromium 可执行文件不存在。使用已安装的 Chromium 文件执行下列复测。
+
+$ python -X utf8 tools/verify_kb.py
+进程退出码 0
+标准输出
+PASS topics: 12 core + 30 additional, each with a source
+PASS local links: 1032 occurrences across 304 documents
+INFO upstream website navigation: 8 references to documented online-only pages
+PASS upstream integrity: 93 files, 9 repository snapshots and their licenses
+PASS Agent query: Compose App -> architecture, Gradle/AGP and tests
+PASS Agent query: Magisk module -> post-fs-data.sh and service.sh stages
+PASS Agent query: ADB troubleshooting -> selected-device logcat and Perfetto
+PASS Root guide: 6 primary volumes and 1 cross-framework volume, 40 indexed chapters
+PASS Root detection guide: 13 volumes, 147 indexed chapters with freshness blocks
+PASS module library: 106 entries (90 resolved), 6 groups, 12 deep dives
+PASS sample APKs: three archives, DEX and Xposed scope metadata
+标准错误
+(empty)
+
+$ python -X utf8 tools/root_samples.py test
+进程退出码 0
+标准输出
+BASELINE: action.sh exit=3 stdout='status=waiting\n' stderr=''
+MODIFIED first write: service.sh exit=0 stdout='service wrote status=ready\n' stderr=''
+MODIFIED repeat write: service.sh exit=0 stdout='service wrote status=ready\n' stderr=''
+MODIFIED read: action.sh exit=0 stdout='status=ready\n' stderr=''
+INVALID: action.sh exit=4 stdout='' stderr='invalid module status\n'
+RESTORED: action.sh exit=3 stdout='status=waiting\n' stderr=''
+✔ renders waiting, ready and waiting on two clicks (0.6653ms)
+✔ rejects invalid status while retaining the last valid state (0.3111ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60.4065
+标准错误
+(empty)
+
+$ python -X utf8 tools/root_samples.py verify
+进程退出码 0
+标准输出
+PASS qianyu_lab_status.zip: reproducible ZIP, SHA-256 3c2ce359909c6c8794c0b74cc65d6db7a05463dfda095ec031c275ebc389834f
+PASS qianyu_lab_webui.zip: reproducible ZIP, SHA-256 83c90162a3f930b7f9c6ee3555332b67eef75ffb0e4744cd00dab46d81fd8254
+标准错误
+(empty)
+
+$ python -X utf8 tools/webui_smoke.py --browser <BROWSER_EXE>
+进程退出码 0
+标准输出
+Chromium 159.0.8154.6
+PASS 820px light: 等待 -> 就绪 -> 等待, keyboard and click, 3 local requests, no errors
+PASS 320px dark: 等待 -> 就绪 -> 等待, keyboard and click, 3 local requests, no errors
+标准错误
+(empty)
+
+$ java -jar <APKSIGNER_JAR> verify --verbose --print-certs 样例\LSPosed作用域\产物\scope-module.apk
+进程退出码 0
+标准输出
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Qianyu Scope Lab
+Signer #1 certificate SHA-256 digest: cc34fa7fe720c0033423a7ae82a54971dfedf171418095329bddd2fd412cae33
+Signer #1 certificate SHA-1 digest: a14430070b0e1929659d808a7bfdb6baabd82227
+Signer #1 certificate MD5 digest: b915296526ceeb68c501673515bf1c1d
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: f0f4e8a0cd445c12db38354c286624a9d876ef211b8c2a351565fb08d61fc26c
+Signer #1 public key SHA-1 digest: 4feacf1f6e3c415ce50d63c78ab0e0ff22d86677
+Signer #1 public key MD5 digest: 77d682bc4de8b96ef3f774006c0891fb
+标准错误
+(empty)
+APK SHA-256 cc5719fb78b563188f50e4e5d6f8d0eefedc7014120b8fd845a34eed9fff307f
+
+$ java -jar <APKSIGNER_JAR> verify --verbose --print-certs 样例\LSPosed作用域\产物\scope-target.apk
+进程退出码 0
+标准输出
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Qianyu Scope Lab
+Signer #1 certificate SHA-256 digest: cc34fa7fe720c0033423a7ae82a54971dfedf171418095329bddd2fd412cae33
+Signer #1 certificate SHA-1 digest: a14430070b0e1929659d808a7bfdb6baabd82227
+Signer #1 certificate MD5 digest: b915296526ceeb68c501673515bf1c1d
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: f0f4e8a0cd445c12db38354c286624a9d876ef211b8c2a351565fb08d61fc26c
+Signer #1 public key SHA-1 digest: 4feacf1f6e3c415ce50d63c78ab0e0ff22d86677
+Signer #1 public key MD5 digest: 77d682bc4de8b96ef3f774006c0891fb
+标准错误
+(empty)
+APK SHA-256 010523d4296953400a54599dc71f31f04c08da239ee5ead9c6c8309ec3240e6d
+
+$ java -jar <APKSIGNER_JAR> verify --verbose --print-certs 样例\LSPosed作用域\产物\scope-control.apk
+进程退出码 0
+标准输出
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Qianyu Scope Lab
+Signer #1 certificate SHA-256 digest: cc34fa7fe720c0033423a7ae82a54971dfedf171418095329bddd2fd412cae33
+Signer #1 certificate SHA-1 digest: a14430070b0e1929659d808a7bfdb6baabd82227
+Signer #1 certificate MD5 digest: b915296526ceeb68c501673515bf1c1d
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: f0f4e8a0cd445c12db38354c286624a9d876ef211b8c2a351565fb08d61fc26c
+Signer #1 public key SHA-1 digest: 4feacf1f6e3c415ce50d63c78ab0e0ff22d86677
+Signer #1 public key MD5 digest: 77d682bc4de8b96ef3f774006c0891fb
+标准错误
+(empty)
+APK SHA-256 569185fe7b8699961bb9bbc226b126d2d0a6d4ac23c0a8f8c0119f5901b591f4
+
+$ python -X utf8 tools/attestation_chain_demo.py
+进程退出码 0
+标准输出
+OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)
+$ openssl verify -x509_strict -no-CApath -no-CAstore -CAfile trusted.pem leaf.pem
+stdout: leaf.pem: OK
+stderr: (empty)
+exit: 0
+$ openssl verify -x509_strict -no-CApath -no-CAstore -CAfile other.pem leaf.pem
+stdout: (empty)
+stderr: CN=Qianyu Lab Leaf
+error 20 at 0 depth lookup: unable to get local issuer certificate
+error leaf.pem: verification failed
+exit: 2
+PASS trust-anchor selection (temporary synthetic certificates)
+标准错误
+(empty)

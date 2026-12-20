@@ -1,0 +1,971 @@
+{
+  "checked_at": "2026-12-05",
+  "total": 106,
+  "resolved": 90,
+  "unverified": 16,
+  "modules": [
+    {
+      "status": "ok",
+      "tag": "1.4.1",
+      "name": "TrickyStore",
+      "group": "A",
+      "repo": "5ec1cff/TrickyStore",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v4.4",
+      "name": "Tricky Addon Target List",
+      "group": "A",
+      "repo": "KOWX712/Tricky-Addon-Update-Target-List",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v19",
+      "name": "PlayIntegrityFork",
+      "group": "A",
+      "repo": "osm0sis/PlayIntegrityFork",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "playcurl",
+      "name": "PlayIntegrityNEXT",
+      "group": "A",
+      "repo": "daboynb/PlayIntegrityNEXT",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.19",
+      "name": "playcurlNEXT",
+      "group": "A",
+      "repo": "daboynb/playcurlNEXT",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v51",
+      "name": "Integrity-Box",
+      "group": "A",
+      "repo": "MeowDump/Integrity-Box",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v0.8.2",
+      "name": "TeeForge-CD",
+      "group": "A",
+      "repo": "mcxiaochenn/TeeForge-CD",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v0.4.0",
+      "name": "rkp-mini",
+      "group": "A",
+      "repo": "etnperlong/rkp-mini",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.1.0",
+      "name": "rkp-toolkit",
+      "group": "A",
+      "repo": "kanseijo/rkp-toolkit",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "aosp-keybox-20261205-070410",
+      "name": "AOSPGenKeyBox",
+      "group": "A",
+      "repo": "xprateek/AOSPGenKeyBox",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v3.0.6",
+      "name": "KeyDive",
+      "group": "A",
+      "repo": "hyugogirubato/KeyDive",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v2.85.03",
+      "name": "docker-keybox (schmas)",
+      "group": "A",
+      "repo": "schmas/docker-keybox",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v.1.5.1",
+      "name": "Play-Integrity-Fixer",
+      "group": "A",
+      "repo": "codewithvignesh-dev/Play-Integrity-Fixer",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v19.1",
+      "name": "Play-Integrity-Fix (chiteroman 镜像)",
+      "group": "A",
+      "repo": "g7755726/Play-Integrity-Fix-by-chiteroman",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v3.3",
+      "name": "playIntegrityFixDetector",
+      "group": "A",
+      "repo": "IR0NBYTE/playIntegrityFixDetector",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v2.4.0",
+      "name": "safetynet-fix",
+      "group": "A",
+      "repo": "kdrag0n/safetynet-fix",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v3.0.1",
+      "name": "DeviceIntelligence",
+      "group": "A",
+      "repo": "iamjosephmj/DeviceIntelligence",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v3.1.0",
+      "name": "device_trust",
+      "group": "A",
+      "repo": "MuhammedErdemKazanci/device_trust",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "0.0.1 - BETA",
+      "committed_at": "2024-12-07T20:20:13Z",
+      "source": "tags.atom",
+      "name": "BoxAttestation",
+      "group": "A",
+      "repo": "secp192k1/BoxAttestation",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "unverified",
+      "reason": "no release and no tags; source-only repo",
+      "name": "RemoteKeyAttestation",
+      "group": "A",
+      "repo": "vocolboy/RemoteKeyAttestation",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "unverified",
+      "reason": "no release and no tags; source-only repo",
+      "name": "keybox-tools",
+      "group": "A",
+      "repo": "purainity/keybox-tools",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "unverified",
+      "reason": "no release and no tags; source-only repo",
+      "name": "KeyBoxer",
+      "group": "A",
+      "repo": "shall0e/KeyBoxer",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "unverified",
+      "reason": "no release and no tags; source-only repo",
+      "name": "KeyboxChecker",
+      "group": "A",
+      "repo": "daboynb/KeyboxChecker",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "unverified",
+      "reason": "no release and no tags; source-only repo",
+      "name": "DISintegrity",
+      "group": "A",
+      "repo": "user1342/DISintegrity",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "unverified",
+      "reason": "no release and no tags; source-only repo",
+      "name": "RUNIC",
+      "group": "A",
+      "repo": "user1342/RUNIC",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "unverified",
+      "reason": "no release and no tags; source-only repo",
+      "name": "docker-keybox (anmolnagpal)",
+      "group": "A",
+      "repo": "anmolnagpal/docker-keybox",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "unverified",
+      "reason": "no release and no tags; source-only repo",
+      "name": "keyboxhub-web",
+      "group": "A",
+      "repo": "hzzmonetvn/keyboxhub-web",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.5.3",
+      "name": "Zygisk Next",
+      "group": "B",
+      "repo": "Dr-TSNG/ZygiskNext",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.0.0",
+      "name": "ReZygisk",
+      "group": "B",
+      "repo": "PerformanC/ReZygisk",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v2.4",
+      "name": "NeoZygisk",
+      "group": "B",
+      "repo": "JingMatrix/NeoZygisk",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "ci-47242059708",
+      "name": "YukiZygisk",
+      "group": "B",
+      "repo": "Rouyashiki/YukiZygisk",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v2.22.4",
+      "name": "ZNNext",
+      "group": "B",
+      "repo": "Rouyashiki/ZNNext",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v3.8.3",
+      "name": "Hide My Applist",
+      "group": "B",
+      "repo": "Dr-TSNG/Hide-My-Applist",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.5.2+_R28",
+      "name": "susfs4ksu-module",
+      "group": "B",
+      "repo": "sidex15/susfs4ksu-module",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "r23",
+      "name": "GKI_KernelSU_SUSFS",
+      "group": "B",
+      "repo": "WildKernels/GKI_KernelSU_SUSFS",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v26.10.23",
+      "name": "ReSuSFS",
+      "group": "B",
+      "repo": "ahmed-alnassif/ReSuSFS",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v2.0.216-dev",
+      "name": "zeromount",
+      "group": "B",
+      "repo": "Enginex0/zeromount",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.3.1",
+      "name": "vpnhide",
+      "group": "B",
+      "repo": "okhsunrog/vpnhide",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v2.1-fix",
+      "name": "lianxue-OneClick-Hide-Pro",
+      "group": "B",
+      "repo": "HUIJUI-NEXT/lianxue-OneClick-Hide-Pro",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "unverified",
+      "reason": "no release and no tags; source-only repo",
+      "name": "RootShield",
+      "group": "B",
+      "repo": "ImKKingshuk/RootShield",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "unverified",
+      "reason": "no release and no tags; source-only repo",
+      "name": "Native-Anti-Tamper",
+      "group": "B",
+      "repo": "m1r3x/Native-Anti-Tamper",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v37.24.4.2",
+      "name": "FOSS-Root-Checker",
+      "group": "B",
+      "repo": "Chill-Astro/FOSS-Root-Checker",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "unverified",
+      "reason": "no release and no tags; source-only repo",
+      "name": "detection",
+      "group": "B",
+      "repo": "rushiranpise/detection",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "nightly-2026-12-04-efe4afe0",
+      "committed_at": "2026-12-04T07:20:57Z",
+      "source": "tags.atom",
+      "name": "Duck-Detector-Refactoring",
+      "group": "B",
+      "repo": "eltavine/Duck-Detector-Refactoring",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v.0.1.1",
+      "name": "SecurityRiskAndroid",
+      "group": "B",
+      "repo": "radito/SecurityRiskAndroid",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v20.0.1",
+      "name": "Free-RASP-Android",
+      "group": "B",
+      "repo": "talsec/Free-RASP-Android",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "0.7.1",
+      "name": "android-rasp",
+      "group": "B",
+      "repo": "securevale/android-rasp",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.7.0",
+      "name": "device_faker",
+      "group": "B",
+      "repo": "Seyud/device_faker",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.24.0",
+      "name": "zygisk-detach",
+      "group": "B",
+      "repo": "j-hc/zygisk-detach",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.4",
+      "name": "zygisk-detach-app",
+      "group": "B",
+      "repo": "j-hc/zygisk-detach-app",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "V1.2",
+      "name": "DeviceWarLock",
+      "group": "B",
+      "repo": "imxiaoc996/DeviceWarLock",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.0.10",
+      "committed_at": "2026-11-07T02:49:54Z",
+      "source": "tags.atom",
+      "name": "MobShield-Android",
+      "group": "B",
+      "repo": "nandee-ai/MobShield-Android",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "1.5.1-gki-android14-5.15",
+      "committed_at": "2024-11-22T00:28:46.000+08:00",
+      "name": "SUSFS",
+      "group": "B",
+      "repo": "simonpunk/susfs4ksu",
+      "host": "gitlab",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.9.2",
+      "name": "LSPosed",
+      "group": "C",
+      "repo": "LSPosed/LSPosed",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "N-1.0",
+      "name": "CorePatch",
+      "group": "C",
+      "repo": "LSPosed/CorePatch",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.2",
+      "name": "LSPatch",
+      "group": "C",
+      "repo": "JingMatrix/LSPatch",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v2.2",
+      "name": "Vector",
+      "group": "C",
+      "repo": "JingMatrix/Vector",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "102.0.0",
+      "name": "libxposed API",
+      "group": "C",
+      "repo": "libxposed/api",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v0.5.2.2",
+      "name": "EdXposed",
+      "group": "C",
+      "repo": "ElderDrivers/EdXposed",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "0.11.2",
+      "name": "epic",
+      "group": "C",
+      "repo": "tiann/epic",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "nightly",
+      "name": "Sui",
+      "group": "C",
+      "repo": "XiaoTong6666/Sui",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "unverified",
+      "reason": "no release and no tags; source-only repo",
+      "name": "ApkSignatureKillerX",
+      "group": "C",
+      "repo": "Krainium/ApkSignatureKillerX",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "unverified",
+      "reason": "no release and no tags; source-only repo",
+      "name": "Zygisk-Il2CppDumper",
+      "group": "C",
+      "repo": "Perfare/Zygisk-Il2CppDumper",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "unverified",
+      "reason": "no release and no tags; source-only repo",
+      "name": "hooker",
+      "group": "C",
+      "repo": "CreditTone/hooker",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v3.9.1",
+      "name": "ChromeXt",
+      "group": "C",
+      "repo": "JingMatrix/ChromeXt",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v0.6.0",
+      "name": "XposedFakeLocation",
+      "group": "C",
+      "repo": "noobexon1/XposedFakeLocation",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "2.0.0",
+      "name": "Xposed-Disable-FLAG_SECURE",
+      "group": "C",
+      "repo": "VarunS2002/Xposed-Disable-FLAG_SECURE",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.0.0",
+      "name": "HookEuicc",
+      "group": "C",
+      "repo": "Unicorn369/HookEuicc",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "unverified",
+      "reason": "no release and no tags; source-only repo",
+      "name": "zygisk-imgui-modmenu",
+      "group": "C",
+      "repo": "AKNoryx28/zygisk-imgui-modmenu",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "unverified",
+      "reason": "no release and no tags; source-only repo",
+      "name": "xp_module",
+      "group": "C",
+      "repo": "grbnb/xp_module",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v31.1",
+      "name": "Magisk",
+      "group": "D",
+      "repo": "topjohnwu/Magisk",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "31100",
+      "name": "Magisk Alpha",
+      "group": "D",
+      "repo": "vvb2060/Magisk",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v3.3.1",
+      "name": "KernelSU",
+      "group": "D",
+      "repo": "tiann/KernelSU",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v3.4.2",
+      "name": "KernelSU Next",
+      "group": "D",
+      "repo": "KernelSU-Next/KernelSU-Next",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "11289",
+      "name": "APatch",
+      "group": "D",
+      "repo": "bmax121/APatch",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "0.13.9",
+      "name": "KernelPatch",
+      "group": "D",
+      "repo": "bmax121/KernelPatch",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v4.2.0-rc3",
+      "committed_at": "2026-09-22T19:39:18Z",
+      "source": "tags.atom",
+      "name": "BakaSU",
+      "group": "D",
+      "repo": "Baka-SU/BakaSU",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.9.0",
+      "name": "YukiSU",
+      "group": "D",
+      "repo": "Rouyashiki/YukiSU",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v34296",
+      "name": "MMRL",
+      "group": "D",
+      "repo": "MMRLApp/MMRL",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v2.5.0",
+      "name": "MRepo",
+      "group": "D",
+      "repo": "MRepoApp/MRepo",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v6.1.2",
+      "name": "MagiskHidePropsConf",
+      "group": "E",
+      "repo": "Magisk-Modules-Repo/MagiskHidePropsConf",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v2.1.5",
+      "name": "bindhosts",
+      "group": "E",
+      "repo": "bindhosts/bindhosts",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v11.0.0.0",
+      "name": "PixelFlasher",
+      "group": "E",
+      "repo": "badabing2005/PixelFlasher",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v8.1.1",
+      "name": "aShellYou",
+      "group": "E",
+      "repo": "DP-Hridayan/aShellYou",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "2.9.28",
+      "name": "AndroidIDeditorV2",
+      "group": "E",
+      "repo": "sdex/AndroidIDeditorV2",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v2.4.1",
+      "name": "RootToolbox",
+      "group": "E",
+      "repo": "p90rushb666/RootToolbox",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "4.8",
+      "name": "JerryManager",
+      "group": "E",
+      "repo": "WajahatNaeem056/JerryManager",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "1.7.0",
+      "name": "IAmNotADeveloper",
+      "group": "E",
+      "repo": "xfqwdsj/IAmNotADeveloper",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.1.0",
+      "name": "oslokrok",
+      "group": "E",
+      "repo": "Ascen1ty/oslokrok",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v4.0.2",
+      "name": "TCQT",
+      "group": "E",
+      "repo": "callng/TCQT",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v7.2.0",
+      "name": "Droidspaces-OSS",
+      "group": "E",
+      "repo": "ravindu644/Droidspaces-OSS",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "3.5.4",
+      "name": "Orion-Store",
+      "group": "E",
+      "repo": "RookieEnough/Orion-Store",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v3.7.2",
+      "name": "root-my-s24",
+      "group": "E",
+      "repo": "NanoTurtle1145/root-my-s24",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v2.0.6.2",
+      "name": "Kaorios-Toolbox",
+      "group": "E",
+      "repo": "hzzmonetvn/Kaorios-Toolbox",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v2.25",
+      "name": "VD-Infos",
+      "group": "E",
+      "repo": "VD171/VD-Infos",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.18",
+      "name": "DirtyFrag",
+      "group": "E",
+      "repo": "mitschud/DirtyFrag",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v9.6",
+      "name": "Thanox",
+      "group": "F",
+      "repo": "Tornaco/Thanox",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "2.11.170",
+      "name": "HyperCeiler",
+      "group": "F",
+      "repo": "ReChronoRain/HyperCeiler",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v26.10.31",
+      "name": "customiuizer",
+      "group": "F",
+      "repo": "MonwF/customiuizer",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v0.8.3",
+      "name": "KnoxPatch",
+      "group": "F",
+      "repo": "salvogiangri/KnoxPatch",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v1.10.2",
+      "name": "box_for_magisk",
+      "group": "F",
+      "repo": "taamarin/box_for_magisk",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v8.7.4",
+      "name": "NetProxy-Magisk",
+      "group": "F",
+      "repo": "Fanju6/NetProxy-Magisk",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v5.1",
+      "name": "box4magisk",
+      "group": "F",
+      "repo": "CHIZI-0618/box4magisk",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "v7.9.0",
+      "name": "Surfing",
+      "group": "F",
+      "repo": "GitMetaio/Surfing",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "20261201",
+      "name": "AdGuardHomeForRoot",
+      "group": "F",
+      "repo": "twoone-3/AdGuardHomeForRoot",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    },
+    {
+      "status": "ok",
+      "tag": "18",
+      "name": "wifi-bonding",
+      "group": "F",
+      "repo": "Magisk-Modules-Repo/wifi-bonding",
+      "host": "github",
+      "checked_at": "2026-12-05"
+    }
+  ]
+}

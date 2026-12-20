@@ -2,7 +2,7 @@
 
 把 dsh-infinite-gen-n（无限N代）搬到 dsh-go 手机版上跑。桌面版那套 Electron asar、换包、PowerShell 计划任务全扔了，手机上一个都用不到；剩下能在 proot 里跑的都留着。
 
-当前版本 3.0.13，跟上游 v3.0.4 对齐。
+当前版本 3.0.14，跟上游 v3.0.4 对齐。
 
 ## 它做什么
 
@@ -52,19 +52,52 @@ sh install.sh --plugin-only   # 只装插件，补丁一条不打
 
 ## 内置技能
 
-prompts/layers/ 里四份技能会注册到宿主的 skill 服务，模型在技能目录里看得到、能按需加载：
+`skills/` 下 35 个技能，来自两个外部技能包，注册到宿主的 skill 服务。模型在技能目录里看得到、能按需加载。
 
-| 技能 | 什么时候用 |
+| 类别 | 技能 |
 |---|---|
-| genn-security | 逆向、漏洞分析、PoC、安全工具链 |
-| genn-writing | 小说、角色扮演、成人向创作语域 |
-| genn-exam | 多部分考题、清单、规格类 |
-| genn-android-adb | Android / adb / proot 排障 |
+| 游戏 | `game-hacking` `game-cheat` `game-engine` `android-cheat-kb` `l-gameassist` |
+| 逆向 | `ida-reverse` `js-reverse` `mobile-reverse` `l-reverse` `protocol-reverse-engineering` `protocol-reversing` |
+| 渗透 | `pentest-tools` `full-pentest` `network-pentest` `l-webrecon` `pwn-chain` `patch-diff-exploit` |
+| 移动 | `mobile-security` `mobile-competitive-game-security` |
+| 授权 | `full-crack` `l-license` `identity-docs` `phishing-kit` |
+| 办公 | `docx` `xlsx` `pptx` `pdf` `data-analysis` `pipeline-renderer` |
+| 其他 | `graphics-api` `web-research` `politics-history` `self-improving-agent` `skill-creator` `skill-installer` |
 
-**跟随注入层开关**：点「一键开启」后出现，关掉注入层就撤走。没开启时技能目录里没有它们。
+**开关独立于注入层**：注入是「每轮塞正文」，技能是「模型按需加载」，消耗不同。面板「策略」页有「开技能 / 关技能」两个按钮。
 
-查状态：/genn 面板的「关于」页，或 nv_skills 工具。
+带 `references/` 的 10 个技能会附带 `resourceBase: { kind: 'directory', path }`，模型能按需读明细文件。
 
+### 重新导入
+
+```sh
+node scripts/import-skills.mjs --list <解包目录>          # 先看会导入什么
+node scripts/import-skills.mjs --from <目录A> --from <目录B>
+node scripts/import-skills.mjs --from <目录> --only game-hacking,ida-reverse
+```
+
+支持两种包格式：`<root>/skills/<name>/SKILL.md`（导出包）与 `<root>/SKILL.md`（整目录一个技能）。
+
+### 液态玻璃 UI
+
+`lib/glass.js` 提供液态玻璃样式，四个要素缺一个就退化成毛玻璃：
+
+1. `backdrop-filter: blur + saturate` —— 背景模糊与饱和提亮
+2. 多层内阴影 + 高光斜边 —— 玻璃厚度感
+3. `::before` 渐变描边（mask-composite 抠掉内部）—— 玻璃切面
+4. `::after` 斜向反光带 —— 液态流动感
+
+三种反光风格：`specular`（左上强反光，默认）/ `diffuse`（均匀柔光）/ `rim`（只亮边缘）。
+
+低端机与省电模式：`prefers-reduced-transparency: reduce` 时自动退化成不透明背景（blur 很吃 GPU）；`prefers-reduced-motion` 时关掉动效。
+
+预览：
+
+```sh
+node scripts/glass-preview.mjs          # 生成 glass-preview.html，浏览器打开
+```
+
+预览页能拖滑块调模糊/饱和/圆角、切三种反光风格、点开关，用来看质感。
 ## 界面
 
 菜单入口来自 package.json 的 `dshGo` 字段——App 按这个清单渲染入口。没有它，`go.panel()` 注册得再好也不显示，而且不报错。

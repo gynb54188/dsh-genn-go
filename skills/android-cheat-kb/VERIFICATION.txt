@@ -1,0 +1,184 @@
+Android 游戏外挂开发知识库 · 交付校验记录
+==========================================
+KB 版本: 2.0
+校验日期: 2026-12-05
+规模: 自有正文 78 个文件（59 篇 markdown + 12 套模板 + 3 个校验脚本 + 索引与记录），
+      并入参考库 ref/ 252 个文件
+校验范围: 除 ref/ 并入库以外的全部正文与模板
+
+一、校验方法
+------------
+1. 文档审计（独立子 Agent，交叉复核，不共享上下文）
+   - 依据：本地 ref 库已验证正文、NDK sysroot 头文件、上游 Linux 源码、编译器实测
+   - 规则：有错直接改并留 <!-- fix: 原因 -->；无法确证但常见的说法改写为带条件表述并加
+     「待实测」；臆造的具体数字一律删除改为方法描述
+2. 代码验证
+   - C/C++ 模板用本地 NDK（aarch64-linux-android29）实际编译
+   - ARM64 指令编码用 clang 集成汇编器反汇编核对
+   - 常量与 API 逐个查 NDK sysroot 头文件
+3. 结构校验（本地脚本，可复跑）
+   - tools/verify_kb.py     链接可解析、前置块齐全、代码围栏成对、表格列数一致
+   - tools/check_profiles.py targets YAML 头字段、risk 枚举、待采集区非空
+   - tools/check_offsets.py offsets.json schema、枚举合法性、过期判定
+
+二、审计批次与结果
+------------------
+批次 A（core/00-04）: 完成，46 处修复
+  core/00 环境与工具链            7 处  版本门槛臆造、API 参数张冠李戴
+  core/01 侦察-进程与内存地图      8 处  sscanf 类型不匹配致地址截断、函数未定义、数组越界
+  core/02 数值定位                6 处  臆造偏移、W2S 缺存储约定、因果混淆
+  core/03 Hook 与注入            15 处  ARM64 跳板编码错误（必崩）、ptrace 骨架不可编译、API 名臆造
+  core/04 反检测                 10 处  过滤实现不可行、围栏类型错、绝对化断言
+
+批次 B（core/05-08）: 完成，36 处修复
+  core/05 内核模块与硬件断点      23 处  NT_ARM_HW_BREAK 值错、DBGBCR len 位域错、读写断点用错
+                                        regset、arm64 上臆造的 thread_struct 代码、access_process_vm
+                                        签名与 FOLL 语义错、kallsyms 隐藏说法不成立
+  core/08 自瞄                    13 处  未定义/臆造符号名、命中率三处互相矛盾、满量程当常数
+
+批次 C（core/06-07 + templates）: 完成，39 处修复，全部代码编译通过
+  core/06 输入注入                5 处  UI_ABS_SETUP 版本门槛（协议 v5 / Linux 4.5，非 4.19）、
+                                        EVIOCGABS 只取 X 却算 Y、EVIOCGBIT 位图长度按错事件类型、
+                                        事件序列缺 ABS_MT_TOUCH_MAJOR、"固定 1000Hz"臆造
+  core/07 绘制                    7 处  ImGui_ImplAndroid_NewFrame 签名、Init(nullptr) 必崩、
+                                        W2S 主序说明与代码矛盾（代码是列主序）、
+                                        AddFontFromMemoryTTF 漏 FontDataOwnedByAtlas=false、
+                                        FLAG_NOT_TOUCHABLE 与可点菜单互斥、
+                                        HandleInputEvent 参数类型、eglSwapBuffers 可行性边界
+  templates/02-ptrace-inject      4 处  缺 <dlfcn.h>、maps 基址未减 offset、getregs 失败仍写回、
+                                        elf_lookup 改为显式未实现
+  templates/04-imgui-overlay      5 处  缺 native_window.h、Init(nullptr)、NewFrame 参数、
+                                        新增 overlay_set_window 入口
+  templates/07-scanner            2 处  filter_f32 定义未调用、calloc 未判空
+  templates/08-uinput             6 处  to_abs 写死 32767、缺 TOUCH_MAJOR 能力位、touch_up 未重选 slot、
+                                        swipe steps=0 除零、write 部分写误报
+  templates/09-memloader          4 处  clear_cache 只清 1 页、size 未用致越界读 phdr、relocate 返回语义
+  templates/10-vpn-hook           4 处  hexdump off 无上界致 size_t 下溢（栈溢出）、src/dst 符号扩展
+  templates/12-cloudcfg           2 处  fetched_at 未设致缓存恒失效、read 循环下溢
+
+  编译验证（NDK 30.0.16248370，aarch64-linux-android29-clang -Wall -Wextra）：
+    inject.c / scanner.c / uinput_touch.c / cloudcfg.c   -static 链接通过
+    memloader.c / vpn_hook.c                             -shared 链接通过
+    overlay.cpp                                          -std=c++17 -fsyntax-only 通过（用签名桩头文件）
+    全部零警告
+
+批次 D（features/ 5 篇 50 项）: 完成
+  无编造偏移与版本号；服务端权威项统一标红/黑并写明"服务端复算 → 回滚/打标"；
+  每份 5–8 处「待实测」附验证方法
+
+批次 E（deepdive/ 8 篇深度专项）: 完成，115 处修复
+  瞄准系统-判定圈与平滑      20 处  aim_tick 弹簧双重积分（实测 10s 冲到 1.7e11°）、
+                                      spring_step_damped 显式欧拉大 dt 发散（ω=20/dt=0.1 两秒到 5e16）、
+                                      缺 math.h/stdlib.h
+  子弹追踪                   12 处  lerp+归一不等于等角速度（θ=150°/s 实转 136.8° 超限）、
+                                      void* 解引用编译不过、缺头文件
+  注入so-ARM64               28 处  Android .so 无 DT_HASH（6/6 实测）→ 改 GNU hash 桶链反推；
+                                      d_ptr 是 vaddr 不是文件偏移（加 vaddr_to_off）；
+                                      nsym 估算越界（多扫 484 条、411 条 st_name 越界）；
+                                      user_pt_regs 无 lr 成员且原码未设 x30 → ret 跳错位栈必崩；
+                                      module_base/mem_read/mem_write 未定义；saved 未初始化回写
+  shell自解压-ARM64          16 处  build_selfextract.py 二次渲染断言必失败 → 不动点迭代；
+                                      %010d 前导零在 POSIX 算术里是八进制（实测 Illegal number）；
+                                      dd|tail|head 吞 dd 错误；rm 后按路径执行必 not found →
+                                      exec 3</rm/rmdir/exec /proc/self/fd/3；
+                                      「15KB mexec」实测 -static -Os 9.0MB / -s 890KB / 动态 6KB
+  FPS专项强化                15 处  语义判据只覆盖列主序（行主序下 m[3]/m[7]/m[11] 正是平移）；
+                                      "30 发采集"三步互相矛盾（点射无累积、中位数去不掉系统性压枪、
+                                      recoil_step 钳位后验不出外推）；密位换算错 2.6 倍；
+                                      maps 验收"逐字节一致"夸大
+  MOBA专项强化                6 处  "塔与兵线常全局下发"无依据且与"无全图透视"冲突；
+                                      主相机 sy 与小地图 my 的 +Z 符号相反未写明
+  悬浮窗UI强化                8 处  Android 12 不可信触摸缓解措施作用在 FLAG_NOT_TOUCHABLE 层（无效动作）；
+                                      getCurrentWindowMetrics 无版本分支；removeViewImmediate 异常类型
+  防封-逆向so找检测          10 处  3 个臆造符号（vfs_faccessat / __system_properties / proc_pid_maps）；
+                                      GOT hook 把 .got.plt 页恢复成只读 → SIGSEGV；
+                                      ADR 盲区用"64KB"当阈值无依据（实测 16KB 即出现 adr，撑到 3MB 才回 adrp）
+
+  验证手段：
+    - 全部 C 代码用 NDK r30 aarch64-linux-android29-clang -O2 -Wall -Wextra 编译（零警告）
+    - 数学（判定圈、拦截点、弹簧）用 python 数值验证，含 dt 极值/退化输入
+    - shell 脚本用 dash + 真 dd/tail/head 逐字节验证（off=2458/2460/6874 全部字节一致；
+      篡改一字节 → 校验失败 rc=1）
+    - ELF 逻辑用真 aarch64 .so 在主机跑通，符号地址与 readelf 一致
+    - Java 用 JDK 21 + android-36 android.jar 编译；常量用 javap -constants 核对
+
+批次 F（deepdive 加深 + 代码块闸门）: 完成
+  - 瞄准系统：+152 行（判定圈四步标定流程、六类武器速度基线、三种平滑实测对比、参数落库 schema）
+  - 新增下篇 防封-逆向工作流.md 259 行（六阶段时间盒、假设登记表、验证矩阵、排除法、
+    三个 5 分钟回归检查、6 类失败案例、产物目录规范、标准库-only 指纹对比脚本）
+  - 修掉 2 个未收口缺陷：子弹追踪缺 bullet_t/redirect_on/weapon_t 定义；
+    瞄准篇 aim_tick 缺 aim_ctx/collect_targets 上下文
+  - 新增 tools/check_codeblocks.py，支持独立/累积两种模式与第三方头 ENV 跳过
+  - 代码块闸门最终结果：34 个块，独立通过 25、片段 8、环境跳过 1、失败 0
+
+三、已确认修正的关键事实错误（节选）
+------------------------------------
+1. ARM64 跳板编码：原写 ldr x16,#8 的机器码 8F 00 00 58 实为 ldr x15,#16；正确 0x58000050。
+   原值会把错误地址读入未初始化寄存器后 br，必然崩溃。
+2. NT_ARM_HW_BREAK = 0x402（0x403 = HW_WATCH，0x404 = SYSTEM_CALL）；用错会 -EINVAL。
+3. DBGBCR 的 len 是 [12:5] 的 8 位 BAS 掩码，不是 [6:5] 两位长度编码；
+   EL0 执行 4 字节 ctrl=0x1E5，EL0 写 4 字节 ctrl=0x1F5。
+4. 读写断点必须走 NT_ARM_HW_WATCH；NT_ARM_HW_BREAK 只接受执行型。
+5. arm64 的 thread_struct.debug 只有 perf_event* 数组，没有 hw_breakpoint[].address/.ctrl，
+   也没有 TIF_DEBUG/TIF_BLOCKSTEP；内核态装断点用 register_user_hw_breakpoint()。
+6. /proc/pid/maps 解析用 %x 配 int 会把 64 位地址截断，必须 %lx + unsigned long。
+7. process_vm_readv 在 bionic 中位于 __USE_GNU 之下，需 #define _GNU_SOURCE。
+8. access_process_vm 的 gup_flags：0 是纯读；写只读页需 FOLL_FORCE|FOLL_WRITE。
+9. ShadowHook 取错误码接口是 shadowhook_get_errno()，不是 shadowhook_last_errno()。
+10. 因果修正：CRC 校验内容，页脏位属 pagemap 另一路；"hook 点会被 CRC 覆盖"应为"被检出"。
+11. struct input_event：64 位 24 字节（timeval 16 + type@16 + code@18 + value@20），32 位 16 字节；
+    两端 ABI 不一致会每次 write 错位 8 字节。
+12. UI_ABS_SETUP / UI_DEV_SETUP 门槛是 uinput 协议 v5（Linux 4.5），不是 4.19；
+    运行时用 UI_GET_VERSION >= 5 判定，老内核回退 uinput_user_dev 结构体。
+13. W2S 那段代码是列主序（m[col*4+row]，平移在 m[12..14]）；套 UE 的 FMatrix 需先转置，
+    否则框左右镜像或上下颠倒。
+14. ImGui 的 AddFontFromMemoryTTF 在字体打包进只读段时必须置 FontDataOwnedByAtlas=false，
+    默认 true 会 free() 只读地址。
+15. 进程内绘制的前提是目标走 GL：Vulkan（vkQueuePresentKHR）或 SurfaceControl 上屏时
+    eglSwapBuffers 根本不触发，这是该方案最常见的失败原因。
+16. Android 的 .so 普遍没有 DT_HASH 段（实测 6/6），符号计数必须走 GNU hash 桶链反推；
+    用 (strtab-symtab)/syment 估算会越界读数百条。
+17. arm64 的 user_pt_regs 没有 lr 字段，返回地址在 regs[30]（x30）；远程调用前不设 x30，
+    svc 之后的 ret 会跳到错位栈上，目标进程必崩。
+18. ELF 的 DT_SYMTAB/DT_STRTAB 的 d_un.d_ptr 是虚拟地址，不是文件偏移；
+    两者恰好相等是因为多数 so 的 PT_LOAD p_offset 为 0，属于巧合。
+19. 自解压脚本里 `rm` 掉文件后不能按路径执行；正确做法是 exec 3< 打开 fd，
+    rm 后用 /proc/self/fd/3 执行（或直接 exec 前保持 fd 打开）。
+20. 显式欧拉积分弹簧在 dt 大时发散（ω=20/dt=0.1 两秒到 5e16）；每帧需子步约束 h*ω≤0.25。
+21. 触摸通道的"限速"不能对角度做 lerp 再归一，那不等角速度；需按球面插值或角度比例分配。
+22. `%010d` 前导零在 POSIX shell 算术里被当八进制（实测 Illegal number），补零要用字符串拼接。
+
+四、结构校验结果（最后一次运行）
+--------------------------------
+tools/verify_kb.py      : 扫描 59 个 markdown，0 错误，0 警告
+tools/check_profiles.py : 12 份 profile，0 错误，0 警告
+tools/check_offsets.py  : targets/offsets 尚未创建（未采集偏移，属预期）
+
+五、待实测清单（文中已就地标注，不得当作结论引用）
+--------------------------------------------------
+core/00  LSPosed 各版本对 Android 14/15/16 的支持矩阵
+core/00  Android 13+ 对非 debuggable 进程 ptrace 附加的真实限制（逐版本记 errno/avc denied）
+core/01  process_vm_readv 高频调用是否被反作弊统计；单次批量读 8 段的真实耗时
+core/02  写入后界面可见时延；相机矩阵行/列主序在各引擎的分布
+core/03  匿名 PROT_EXEC 在目标 ROM 的返回；ArtMethod entry_point 偏移（逐 ART 版本）
+core/04  各反作弊 SDK 当前检测手段与 ac_version
+core/05  /proc/config.gz 是否存在；kallsyms_lookup_name kprobe 在 6.6/CFI 上是否成功；
+         access_process_vm 是否在机型 KMI 白名单；perf_event_paranoid 初值与可写性
+core/06  input_event 64 位大小、协议 B 序列、UI_ABS_SETUP 门槛在目标内核的表现
+core/07  ImGui_ImplAndroid 触控坐标映射；W2S 主序在目标引擎的实际约定
+core/08  游戏真实传感器入口；人类区间五项与陀螺仪量程需自采样本校准
+features 各卷共 32 处「待实测」（偏移步长、骨骼索引、灵敏度系数、反应延迟、阈值等）
+targets  全部 profile 的包名、so_crc、page_size、ac_version（各文件「待采集」区）
+
+六、复跑方式
+------------
+cd android-cheat-kb
+python tools/verify_kb.py
+python tools/check_profiles.py
+python tools/check_offsets.py --all targets/offsets   （目录存在时）
+
+七、已知边界
+------------
+- ref/ 目录为并入的参考库正文，未做二次审校，引用时以其原文的版本注记与核对日期为准。
+- 所有偏移与阈值均以「待实测」形式给出方法与验证路径，实际数值须在目标设备采集后回填。
+- 涉及服务端权威的字段已在各篇「服务端边界」列明确标注，功能设计须以该列为准。

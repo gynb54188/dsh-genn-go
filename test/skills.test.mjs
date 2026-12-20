@@ -5,7 +5,7 @@ import path from 'node:path'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 
-import { registerLayeredSkills, skillList, LAYERED_SKILLS } from '../lib/skills.js'
+import { registerLayeredSkills, skillList, loadManifest } from '../lib/skills.js'
 
 const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'genn-skill-'))
@@ -20,25 +20,38 @@ function fakeSkills() {
     svc: {
       register(def) {
         regs.push(def)
-        const off = () => disposed.push(def.name)
-        return off
+        return () => disposed.push(def.name)
       },
     },
   }
 }
 
-test('四个分层技能文件都在，且内容非空', () => {
-  assert.equal(LAYERED_SKILLS.length, 4)
-  for (const s of LAYERED_SKILLS) {
-    const p = path.join(REPO, s.file)
-    assert.ok(fs.existsSync(p), '缺文件：' + s.file)
-    const text = fs.readFileSync(p, 'utf8').trim()
-    assert.ok(text.length > 0, s.file + ' 是空文件')
+test('skills/manifest.json 存在且结构合法', () => {
+  const p = path.join(REPO, 'skills', 'manifest.json')
+  assert.ok(fs.existsSync(p), '缺 skills/manifest.json（跑 scripts/import-skills.mjs 生成）')
+  const j = JSON.parse(fs.readFileSync(p, 'utf8'))
+  assert.equal(j.version, 1)
+  assert.ok(Array.isArray(j.skills) && j.skills.length > 0, 'skills 数组不能为空')
+  assert.equal(j.count, j.skills.length, 'count 与实际条数不符')
+  for (const s of j.skills) {
+    assert.ok(s.name, '缺 name')
+    assert.ok(s.description, s.name + ' 缺 description')
+    assert.ok(s.dir, s.name + ' 缺 dir')
+  }
+})
+
+test('manifest 里每个技能的 SKILL.md 都存在且非空', () => {
+  const list = loadManifest()
+  assert.ok(list.length > 0, 'manifest 读不到技能')
+  for (const s of list) {
+    const p = path.join(REPO, s.dir, 'SKILL.md')
+    assert.ok(fs.existsSync(p), '缺文件：' + s.dir + '/SKILL.md')
+    assert.ok(fs.readFileSync(p, 'utf8').trim().length > 0, s.name + ' 的 SKILL.md 是空文件')
   }
 })
 
 test('技能名唯一', () => {
-  const names = LAYERED_SKILLS.map((s) => s.name)
+  const names = loadManifest().map((s) => s.name)
   assert.equal(new Set(names).size, names.length, '技能名有重复')
 })
 
@@ -47,18 +60,36 @@ test('注册时把 name / description / whenToUse / content / invocation 都传�
   const ctx = { get: (n) => (n === 'skills' ? svc : undefined) }
   const r = registerLayeredSkills(ctx, { home: tmp() })
 
-  assert.equal(r.registered.length, 4, '四个都该注册成功')
-  assert.deepEqual(r.skipped, [])
-  assert.equal(regs.length, 4)
+  assert.ok(r.registered.length > 0, '至少要注册成功一个')
+  assert.equal(regs.length, r.registered.length)
 
   for (const def of regs) {
     assert.ok(def.name, '缺 name')
     assert.ok(def.description && def.description.length > 0, def.name + ' 缺 description')
-    assert.ok(def.whenToUse && def.whenToUse.length > 0, def.name + ' 缺 whenToUse')
+    assert.ok(typeof def.whenToUse === 'string', def.name + ' 的 whenToUse 必须是字符串')
     assert.ok(def.content && def.content.length > 0, def.name + ' 缺 content')
     assert.equal(def.invocation.modelInvocable, true, def.name + ' 应可被模型调用')
     assert.equal(def.invocation.userInvocable, true, def.name + ' 应可被用户调用')
     assert.equal(def.source, 'plugin:dsh-genn-go')
+  }
+})
+
+test('带附属文件的技能给 resourceBase，单文件的不给', () => {
+  const { regs, svc } = fakeSkills()
+  const ctx = { get: (n) => (n === 'skills' ? svc : undefined) }
+  registerLayeredSkills(ctx, { home: tmp() })
+
+  const list = loadManifest()
+  for (const def of regs) {
+    const meta = list.find((s) => s.name === def.name)
+    assert.ok(meta, '注册了清单里没有的技能：' + def.name)
+    if (Number(meta.files) > 1) {
+      assert.ok(def.resourceBase, def.name + ' 有附属文件，应给 resourceBase')
+      assert.equal(def.resourceBase.kind, 'directory')
+      assert.ok(fs.existsSync(def.resourceBase.path), 'resourceBase.path 不存在：' + def.resourceBase.path)
+    } else {
+      assert.equal(def.resourceBase, undefined, def.name + ' 单文件技能不该给 resourceBase')
+    }
   }
 })
 
@@ -74,46 +105,59 @@ test('dispose 把注册过的全部撤掉', () => {
   const { disposed, svc } = fakeSkills()
   const ctx = { get: (n) => (n === 'skills' ? svc : undefined) }
   const r = registerLayeredSkills(ctx, { home: tmp() })
+  const n = r.registered.length
   r.dispose()
-  assert.equal(disposed.length, 4, 'dispose 应撤掉 4 个')
+  assert.equal(disposed.length, n, 'dispose 应撤掉全部 ' + n + ' 个')
 })
 
 test('only 参数只注册指定的几个', () => {
+  const list = loadManifest()
+  assert.ok(list.length >= 2, '清单里至少要有两个技能才能测 only')
+  const pick = list[0].name
   const { regs, svc } = fakeSkills()
   const ctx = { get: (n) => (n === 'skills' ? svc : undefined) }
-  const r = registerLayeredSkills(ctx, { home: tmp(), only: ['genn-exam'] })
-  assert.deepEqual(r.registered, ['genn-exam'])
+  const r = registerLayeredSkills(ctx, { home: tmp(), only: [pick] })
+  assert.deepEqual(r.registered, [pick])
   assert.equal(regs.length, 1)
 })
 
 test('register 抛错时记进 skipped，不影响其余', () => {
-  let n = 0
+  const list = loadManifest()
+  const bad = list[0].name
   const svc = {
     register(def) {
-      n += 1
-      if (def.name === 'genn-writing') throw new Error('boom')
+      if (def.name === bad) throw new Error('boom')
       return () => {}
     },
   }
   const ctx = { get: (x) => (x === 'skills' ? svc : undefined) }
   const r = registerLayeredSkills(ctx, { home: tmp(), warn: () => {} })
-  assert.equal(n, 4, '四条都要尝试')
-  assert.equal(r.registered.length, 3)
-  assert.equal(r.skipped.length, 1)
-  assert.equal(r.skipped[0].name, 'genn-writing')
+  assert.equal(r.registered.length, list.length - 1, '其余都要注册成功')
+  assert.ok(r.skipped.some((s) => s.name === bad), '抛错的要记进 skipped')
 })
 
 test('skillList 返回完整清单（工具/面板回报用）', () => {
   const list = skillList()
-  assert.equal(list.length, 4)
+  assert.ok(list.length > 0)
   for (const s of list) {
-    assert.ok(s.name && s.description && s.whenToUse && s.file)
+    assert.ok(s.name && s.description && s.dir)
   }
 })
 
-test('index.js 把技能注册接进 apply，且跟随注入层开关', () => {
+test('index.js 把技能注册接进 apply，且跟随 skillsEnabled 开关', () => {
   const src = fs.readFileSync(path.join(REPO, 'lib', 'index.js'), 'utf8')
-  assert.match(src, /registerLayeredSkills/, 'index.js 应 import 并调用 registerLayeredSkills')
-  assert.match(src, /syncSkills/, '应有跟随 enabled 的同步逻辑')
-  assert.match(src, /skills: true/, 'DEFAULTS 应有 skills 开关')
+  assert.match(src, /registerLayeredSkills/, 'index.js 应调用 registerLayeredSkills')
+  assert.match(src, /syncSkills/, '应有同步逻辑')
+  assert.match(src, /skillsWant/, '应读 skillsEnabled 开关')
+})
+
+test('state.js 有 skillsEnabled 字段（默认开）', () => {
+  const src = fs.readFileSync(path.join(REPO, 'lib', 'state.js'), 'utf8')
+  assert.match(src, /skillsEnabled:/, 'state 白名单里要有 skillsEnabled')
+})
+
+test('面板视图里有技能开关按钮', () => {
+  const src = fs.readFileSync(path.join(REPO, 'lib', 'view.js'), 'utf8')
+  assert.match(src, /action: 'skills:on'/, '缺开技能按钮')
+  assert.match(src, /action: 'skills:off'/, '缺关技能按钮')
 })
