@@ -1,49 +1,71 @@
 # dsh-genn-go
 
-无限N代（dsh-infinite-gen-n）的 dsh-go 手机版移植。当前 3.0.16，对齐上游 v3.0.4。
+「无限N代」手机版。原样搬进 dsh-go，proot 里能跑的一个不落。
 
-桌面版那套 Electron asar、换包、PowerShell 计划任务在手机上都用不到，全去掉了；proot 里能跑的部分保留。
+版本 3.0.16，对齐上游 v3.0.4。
 
-## 功能
-
-四层结构，每层可单独开关：
-
-- **提示词注入**：往 system prompt 前插正文，正文可编辑，可按模型选变体
-- **引擎补丁**：72 条字符串替换，改前自动备份，改完 `node --check`，失败当场回滚
-- **回复层**：历史清洗、拒答续跑、截断打捞
-- **策略层**：五档热切换（N3.5 / 准则 / N3 / 规范 / 高强），改配置即生效，不用重启；支持 local / global 生效范围和首轮思考档
-
-另带 `skills/` 下 35 个内置技能（逆向、游戏、渗透、办公等类别），注册到宿主技能服务，模型按需加载，面板可独立开关。界面为液态玻璃风格，低端机和省电模式自动降级。
-
-## 安装
+## 装
 
 ```sh
-sh install.sh --dry   # 先预演，看会改哪些文件
-sh install.sh         # 装
+git pull
+sh install.sh
 ```
 
-装完重启引擎。注入层默认是关的——装上不等于开启，面板点「一键开启」或敲 `/genn on`。
+重启引擎 → 侧边栏「无限N代」→ 点「一键开启」。注入默认关闭，不点不生效。
 
-## 使用
+## 面板
 
-入口在侧边栏「无限N代」面板，或者用命令：
+- **状态**：一句话结论、补丁 N/M、版本信息、一键开启 / 还原 / 更新
+- **策略**：五档热切换、生效范围、首轮思考档、技能开关（当前显示「开（35 个）」）
+- **关于**：仓库地址、检测更新、回复层三机制
+
+更新按钮可自举：点它直接拉新版本，不用 git。
+
+## 五档
+
+N3.5（默认）/ 准则 / N3 / 规范 / 高强。切档即生效，不用重启。
+
+范围 `local` 只给破甲会话注入，`global` 全给。首轮思考档默认兜 low。
+
+## 内置技能
+
+35 个，游戏 / 逆向 / 渗透 / 移动 / 授权 / 办公都有。开关在面板「策略」页，独立于注入层。
+
+## 补丁
+
+72 条 216 处，改前备份、改完逐文件 `node --check`、不过当场回滚。实测 67/68（DSH 0.3.0-rc.4）。
+
+```sh
+node patches/genn-patch.mjs probe    # 看逐条
+```
+
+## 命令
 
 ```
-/genn status     状态总览
-/genn on | off   开关注入
-/genn strategy   看/切策略档
-/genn patch      补丁管理
-/genn doctor     体检
+/genn status    状态
+/genn on|off    开关注入
+/genn strategy  策略档
+/genn update    检查更新
+/genn doctor    体检
 ```
 
-面板「检测更新」只拉本仓库（3.0.15 起支持自举升级，不依赖本地 git）。上游更新要等移植，维护者跑 `node patches/sync-upstream.mjs`。
+## 支持引擎
 
-## 注意
+0.2.2-rc.1 ~ 0.3.0-rc.4。表外版本 apply 直接拒。
 
-- 支持的引擎版本：0.2.2-rc.1 ~ 0.3.0-rc.4。版本不在表内 `apply` 直接拒绝，不会乱改；想试先 `probe` 看命中率
-- 出问题先看 `~/.dsh/dsh-genn/native-diag.log`
-- 本机实测（DSH 0.3.0-rc.4）：补丁 66/68，没打上的两条是引擎自身差异，不是移植问题
+## 排障
 
-## 许可
+| 现象 | 处理 |
+|---|---|
+| 面板没出来 | 看 `~/.dsh/dsh-genn/native-diag.log` 的 `dshgo-enter` 行 |
+| 注入没反应 | `/genn status` 看 `enabled` / `bytes` |
+| 补丁打不上 | `probe` 看状态词 |
+| 版本号新、行为旧 | 没重启 |
 
-AGPL-3.0-or-later。上游署名见 `NOTICE`。
+## 界面（维护者）
+
+原生面板走 `go.panel(id, { view, data, actions })`，视图是声明式 JSON，节点只有 `text` / `actions` / `callout` / `stack` / `collapsible` / `divider` / `metric` / `tabs` 八种。菜单入口必须在 `package.json` 的 `dshGo` 清单里声明。按钮字段 `{ label, action, icon, style }`，actions 块上限 4 个，慢操作用 deferred。Web 客户端面板另有液态玻璃样式（`lib/glass.js`），`node scripts/glass-preview.mjs` 可生成预览页。
+
+## 许可证
+
+AGPL-3.0-or-later，上游署名见 `NOTICE`。
