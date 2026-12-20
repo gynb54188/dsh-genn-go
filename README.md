@@ -2,7 +2,7 @@
 
 把 dsh-infinite-gen-n（无限N代）搬到 dsh-go 手机版上跑。桌面版那套 Electron asar、换包、PowerShell 计划任务全扔了，手机上一个都用不到；剩下能在 proot 里跑的都留着。
 
-当前版本 3.0.14，跟上游 v3.0.4 对齐。
+当前版本 3.0.16，跟上游 v3.0.4 对齐。
 
 ## 它做什么
 
@@ -135,21 +135,26 @@ node scripts/glass-preview.mjs          # 生成 glass-preview.html，浏览器�
 
 ```js
 go.panel(id, {
-  view: () => ({ v: 1, type: 'stack', title: '...', children: [...] }),
+  view: () => ({ v: 2, type: 'tabs', items: [{ label: '状态', children: [...] }] }),
   data: (scope, emit) => { /* 推送数据 */ return cleanup },
-  actions: { 按钮id: () => ({ toast }) | ({ pending, result }) },
+  actions: { 动作名: () => ({ toast }) | ({ pending, result }) },
 })
 go.strip(id, (scope, emit) => { /* 状态条 */ })
 go.refresh(panelId)
 ```
 
-视图是声明式 JSON，不是 React。节点类型只有 `callout` / `text` / `metric` / `kv` / `actions` / `stack` / `tabs` / `divider`，数据用 `{ $: 'data.xxx' }` 绑。
+视图是声明式 JSON，不是 React。节点类型只有 `text` / `actions` / `callout` / `stack` / `collapsible` / `divider` / `metric` / `tabs` 八种。单块视图节点数上限 120（长列表按 15 行并进一个 text，行间 \n）。
 
-三个坑都踩过：
+按钮字段是 `{ label, action, icon, style }`：`action` 对应 actions 里的回调键，`style` 只有 `primary` / `plain`。没有 `kv` 节点——键值对用 text 拼。状态条发对象 `{ text, icon, tone }`，开启后常驻显示「破甲已开启 · N3.5档」。
 
-- `view` 必填且必须是函数。传对象会报 `dshGo.panel: { view } is required`
-- 按钮上限 4 个/块，多的被丢掉
-- 同步回调超时 3 秒。打补丁十几秒，必须用 deferred（`{ pending: { label, timeoutMs }, result }`），deferred 也有硬上限：label ≤16 字、timeoutMs ≤60s、并发 ≤2
+硬约束（每条都真机撞过）：
+
+- `view` 必填且必须是函数，传对象报 `dshGo.panel: { view } is required`
+- `text` 必须是字符串，绑对象渲染成 `[object Object]`
+- `tabs` 要 `v: 2`，items 用 `label` / `children`；旧桥接（dshGoBridge < 0.4）只认 v1，退回单页 stack
+- actions 块按钮上限 4 个，多的被丢掉（五档按钮拆两组）
+- 同步回调超时 3 秒，慢操作必须用 deferred（`{ pending: { label, timeoutMs }, result }`）：label ≤16 字、timeoutMs ≤60s、并发 ≤2
+- 菜单入口必须同时有 package.json 的 `dshGo` 清单（见上）——没有它，注册成功也没有入口
 
 ## 补丁层
 
@@ -246,6 +251,8 @@ node scripts/verify-client.mjs            # 界面注册的 13 项检查
 面板三种提示分开说：本仓库有新版本 → 给「更新」按钮；只有上游有新版本 → 只说「还没移植」，不给按钮（点了也拉不到）；都没有 → 不出提示。
 
 检查结果缓存 6 小时（匿名 GitHub API 60 次/小时，面板刷得勤会用光）。查失败不进缓存——不然打完 tag 六小时内还显示已是最新。
+
+面板里点「更新」可以自举升级：拷贝安装（没有 .git）走 codeload tarball 覆盖，git clone 安装走 git pull。3.0.15 起不再依赖本地 git。
 
 ## 跟着上游更新
 
