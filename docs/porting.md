@@ -1,7 +1,7 @@
 # 与上游 dsh-infinite-gen-n 的移植对照
 
 > 逐条说明「上游的哪一块 → 这里的哪一块 → 为什么这么改」。
-> 判断依据：上游 v3.0.4 源码 + 本机 dsh-go 引擎形态（Android + proot，只有一个 node 进程）。
+> 判断依据：上游 v3.1.5 源码 + 本机 dsh-go 引擎形态（Android + proot，只有一个 node 进程）。
 
 ## 一、整体形状
 
@@ -11,7 +11,7 @@
 | 应用/回滚 | 解包 asar → 改引擎文件 → 换包 → WScript 重启 | 开关注入 + 落盘/备份正文 + 补丁层独立 | 手机上 asar / WScript / 计划任务全没有落点 |
 | 身份段压制 | 补丁 #25 / #32 / #53 改引擎字符串 | `system-prompt/assemble` waterfall 重排 | waterfall 是官方扩展点，换引擎版本不用重打补丁 |
 | 补丁执行器 | `lib/host-patch/core.js`（388 KB，含 asar/desktop/hide-console） | `patches/lib/core.mjs`（纯函数，只认一个引擎根） | 桌面那套 90% 的分支在手机上永远走不到 |
-| 补丁表 | 87 条 | 72 条（剔 15 条桌面专属） | 目标包不存在，打了也是 `no_pkg` |
+| 补丁表 | 88 条 | 73 条（剔 15 条桌面专属） | 目标包不存在，打了也是 `no_pkg` |
 | 预设 | 8 个独立 preset 包 | `dsh-base/.agent-presets/<名字>/` | 手机只跑 `dsh-base` |
 | 更新 | asar 换包 + WScript 重启 | `git pull && sh install.sh` | 没有换包这回事 |
 | 界面 | Electron 渲染进程 + React | dsh-go 桥接（胶囊 / 状态条 / 面板 / 按钮） | 宿主不同，桥接协议也不同 |
