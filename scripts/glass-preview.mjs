@@ -79,7 +79,7 @@ ${css}
 <div class="genng-glass genng-card" data-reflect="specular">
   <div class="genng-title">状态</div>
   <div class="genng-row"><span class="genng-k">插件版本</span><span class="genng-v">3.0.14</span></div>
-  <div class="genng-row"><span class="genng-k">当前策略</span><span class="genng-v">N3.5破甲模式</span></div>
+  <div class="genng-row"><span class="genng-k">当前策略</span><span class="genng-v">N3.6 白 无限</span></div>
   <div class="genng-row"><span class="genng-k">补丁</span><span class="genng-v">67/68</span></div>
   <div class="genng-row"><span class="genng-k">内置技能</span><span class="genng-v">35 个</span></div>
   <div class="genng-row" style="padding-top:12px;gap:8px;flex-wrap:wrap;justify-content:flex-start">
@@ -109,7 +109,7 @@ ${css}
 <div class="genng-glass genng-card" data-reflect="specular">
   <div class="genng-title">策略档位</div>
   <div class="genng-seg">
-    <span class="genng-chip">● N3.5</span>
+    <span class="genng-chip">● N3.6</span>
     <span class="genng-chip">准则</span>
     <span class="genng-chip">N3</span>
     <span class="genng-chip">规范</span>

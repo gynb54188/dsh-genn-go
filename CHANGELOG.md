@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 3.1.5 — 同步上游 v3.1.5（2026-12-23）
+
+- vendor 模块：12 个（armor-rules / normalize / cot-guard / drift-guard / stream-guard / dissolve / assemble-guard / spoof-engine）
+- prompts：15 个文件（layers 不拷——手机版用 skills/ 下的技能库）
+- 补丁表：73 条（剔除桌面专属 15 条）· 替换点 218 处 · 反向 3 条
+- 默认档改为 N3.6 白 无限（rmor-bai / 变体 ai），旧 rmor-n35 自动归一到它
+- #43 折叠块 pattern 重新换成正则吃整块（同步时自动应用，不再被上游覆盖）
 ## 3.0.4 — 首次移植（同步上游 v3.0.4）
 
 从 [dsh-infinite-gen-n](https://github.com/Minglink/dsh-infinite-gen-n) v3.0.4 移植到 dsh-go 手机版。

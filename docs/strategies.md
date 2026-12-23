@@ -9,11 +9,13 @@
 
 | 档位 | id | 正文变体 | 正文文件 |
 |---|---|---|---|
-| **N3.5破甲模式**（默认） | `armor-n35` | `n35` | `prompts/n35.md` |
+| **N3.6 白 无限**（默认） | `armor-bai` | `bai` | `prompts/bai.md` |
 | 准则破甲模式 | `armor` | `flash-1214` | `prompts/flash1214.md` |
 | N3破甲模式 | `armor-n3` | `n3` | `prompts/N3.md` |
 | 规范破甲模式 | `armor-spec` | `spec-1214` | `prompts/spec1214.md` |
 | 高强破甲模式 | `armor-press` | `press-max` | `prompts/press-max.md` |
+
+旧档名 `armor-n35` / `n35` 仍然被接受，归一化到 `armor-bai`（上游 v3.1.0 起 n35 已并入 bai）。
 
 ### 与桌面版的差别
 

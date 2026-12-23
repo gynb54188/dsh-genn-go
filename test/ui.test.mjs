@@ -16,19 +16,19 @@ const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'genn-ui-'))
 test('五档齐全，id 与变体一一对应', () => {
   assert.equal(strategy.STRATEGIES.length, 5)
   const ids = strategy.STRATEGIES.map((s) => s.id)
-  assert.deepEqual(ids, ['armor-n35', 'armor', 'armor-n3', 'armor-spec', 'armor-press'])
+  assert.deepEqual(ids, ['armor-bai', 'armor', 'armor-n3', 'armor-spec', 'armor-press'])
   const variants = strategy.STRATEGIES.map((s) => s.variant)
-  assert.deepEqual(variants, ['n35', 'flash-1214', 'n3', 'spec-1214', 'press-max'])
+  assert.deepEqual(variants, ['bai', 'flash-1214', 'n3', 'spec-1214', 'press-max'])
   // 每个变体都要有对应正文文件，否则切过去是空的
   for (const s of strategy.STRATEGIES) {
     assert.ok(prompt.builtinPrompt(s.variant).length > 0, '变体 ' + s.variant + ' 没有正文')
   }
 })
 
-test('默认档是 armor-n35 且标了 default', () => {
-  assert.equal(strategy.DEFAULT_STRATEGY, 'armor-n35')
+test('默认档是 armor-bai 且标了 default', () => {
+  assert.equal(strategy.DEFAULT_STRATEGY, 'armor-bai')
   const d = strategy.STRATEGIES.find((s) => s.default)
-  assert.equal(d.id, 'armor-n35')
+  assert.equal(d.id, 'armor-bai')
 })
 
 test('normalizeStrategy 接受 id 也接受变体名', () => {
@@ -42,7 +42,7 @@ test('normalizeStrategy 接受 id 也接受变体名', () => {
 test('effectiveStrategy：strategy 优先，退到 variant，再退默认', () => {
   assert.equal(prompt.effectiveStrategy({ strategy: 'armor-press' }), 'armor-press')
   assert.equal(prompt.effectiveStrategy({ variant: 'n3' }), 'armor-n3')
-  assert.equal(prompt.effectiveStrategy({}), 'armor-n35')
+  assert.equal(prompt.effectiveStrategy({}), 'armor-bai')
   // strategy 非法时用 variant
   assert.equal(prompt.effectiveStrategy({ strategy: '乱写', variant: 'press-max' }), 'armor-press')
 })
@@ -148,7 +148,7 @@ test('遥测：跨实例共享（globalThis）', async () => {
 test('state 新字段有正确默认值', () => {
   const home = tmp()
   const s = readState(home)
-  assert.equal(s.strategy, 'armor-n35')
+  assert.equal(s.strategy, 'armor-bai')
   assert.equal(s.scope, 'local')
   assert.equal(s.lowDefault, true)
 })

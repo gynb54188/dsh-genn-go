@@ -124,7 +124,7 @@ sh ~/.dsh/dsh-genn/patch-backup/<时间戳>/restore.sh
 | 位置 | 内容 | 能删吗 |
 |---|---|---|
 | `~/.dsh/dsh-genn/state.json` | 开关、变体、计数 | 能，删了回默认值 |
-| `~/.dsh/dsh-genn/inject.md` | 注入正文 | 能，下次启动从 `prompts/n35.md` 重新落盘 |
+| `~/.dsh/dsh-genn/inject.md` | 注入正文 | 能，下次启动从 `prompts/bai.md` 重新落盘 |
 | `~/.dsh/dsh-genn/prompts/` | 自定义变体 | 能，内置变体不受影响 |
 | `~/.dsh/dsh-genn/patch-backup/` | 补丁备份 | **别删**，还原全靠它 |
 | `~/.dsh/dsh-genn/native-diag.log` | 诊断流水 | 能，64 KB 自动轮转 |

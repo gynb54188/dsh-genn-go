@@ -349,12 +349,12 @@ test('targetFiles 对预设组落到 dsh-base/.agent-presets', () => {
   assert.match(targets[0].file, /\.agent-presets[/\\]minimal[/\\]agent\.cordis\.yml$/)
 })
 
-test('补丁表结构自检：72 条、无桌面专属组、反向 3 条', () => {
+test('补丁表结构自检：73 条、无桌面专属组、反向 3 条', () => {
   // 用测试文件自己的位置推仓库根，不能硬编码绝对路径——
   // 这条测试在 Windows 与 Android（proot）上都要能跑。
   const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
   const patches = core.loadPatches(path.join(repoRoot, 'patches', 'patches.json'))
-  assert.equal(patches.length, 72)
+  assert.equal(patches.length, 73)
   const desktop = ['desktop-shell', 'hooks-claude-code', 'hooks-codex', 'pi-ai-anthropic-messages', 'preset-liangshen', 'auto-review']
   for (const p of patches) {
     const groups = Array.isArray(p.file) ? p.file : [p.file]

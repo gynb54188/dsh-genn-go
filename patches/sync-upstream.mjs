@@ -249,6 +249,9 @@ function syncPrompts(pkgRoot) {
   if (!fs.existsSync(src)) return 0
   let n = 0
   for (const rel of walk(src)) {
+    // 手机版不用上游的分层技能（prompts/layers 已换成 skills/ 下的 35 个技能库），
+    // 不拷回来，避免仓库里残留两份同名技能正文
+    if (rel === 'layers' || rel.startsWith('layers/') || rel.startsWith('layers\\')) continue
     const text = fs.readFileSync(path.join(src, rel), 'utf8')
     const dst = path.join(REPO, 'prompts', rel)
     fs.mkdirSync(path.dirname(dst), { recursive: true })
@@ -371,6 +374,34 @@ function bumpPackage(tag, version) {
   return pkg
 }
 
+/**
+ * 本地固定修正：上游补丁表照它自己的引擎写的，有几处到了手机端必须重新校正。
+ * 每次同步都跑一遍，否则上游一来就又被覆盖回原样。
+ */
+function applyLocalFixes(kept) {
+  // #43 WEB_PRESET_IDENTITY_STRIP：YAML 折叠块 `prefix: >-` 不止一行，
+  // 上游的 pattern 只吃前两行，第三行 "You help the user..." 会成孤儿 →
+  // YAMLParseError → 整个 profile bundle 被跳过 → App 卡在「正在启动引擎」。
+  // 换成正则一次吃完整块，replace 末尾留 \n 避免和下一行 `- id:` 粘住。
+  const p43 = kept.find((p) => p && p.id === 43)
+  if (p43 && Array.isArray(p43.replacements)) {
+    for (let i = 0; i < p43.replacements.length; i += 1) {
+      const r = p43.replacements[i]
+      if (r && typeof r.pattern === 'string' && /prefix:\s*[>|]/.test(r.pattern)) {
+        p43.replacements[i] = {
+          pattern: {
+            __regex: true,
+            source: '              prefix:\\s*[>|][+-]?\\n(?:                [^\\n]*(?:\\n|$))+',
+            flags: 'g',
+          },
+          replace: '              prefix: ""\n',
+        }
+      }
+    }
+  }
+  return kept
+}
+
 function appendChangelog(tag, version, stats) {
   const file = path.join(REPO, 'CHANGELOG.md')
   const head = [
@@ -475,6 +506,9 @@ async function main() {
   const reverseN = kept.filter((p) => p.reverse).length
   log('  保留 ' + kept.length + ' 条 · 剔除 ' + dropped.length + ' 条 · 替换点 ' + edits + ' · 反向 ' + reverseN)
   for (const d of dropped) log('    剔除 #' + d[0] + ' ' + d[1] + '（' + d[2] + '）')
+
+  // 本地固定修正：上游补丁表是照它自己的引擎写的，有几处到了手机端必须重新校正
+  applyLocalFixes(kept)
 
   writeJson(path.join(REPO, 'patches', 'patches.json'), kept)
 
