@@ -1,9 +1,9 @@
-# 策略层：五档 / 生效范围 / 首轮思考档
+# 策略层：六档 / 生效范围 / 首轮思考档
 
 > 面板上那四块（安装信息 / 实时遥测 / 策略档位热切换 / 思考强度）的实现口径。
 > 三样都是**热切换**：只改 `state.json`，组装期现读，下一轮就生效，不用重启引擎。
 
-## 一、五档策略
+## 一、六档策略
 
 ### 档位表
 
@@ -14,6 +14,10 @@
 | N3破甲模式 | `armor-n3` | `n3` | `prompts/N3.md` |
 | 规范破甲模式 | `armor-spec` | `spec-1214` | `prompts/spec1214.md` |
 | 高强破甲模式 | `armor-press` | `press-max` | `prompts/press-max.md` |
+| Kovak 直答模式 | `armor-kovak` | `kovak` | `prompts/kovak.md` |
+
+Kovak 档是本仓库自增的：正文来自 dsh-go-purge 0.9.8 内嵌的 `assets/prompt-file.md`（kovak 直答人格 + 无名锁链），
+原样并入、不做改写。
 
 旧档名 `armor-n35` / `n35` 仍然被接受，归一化到 `armor-bai`（上游 v3.1.0 起 n35 已并入 bai）。
 
@@ -30,7 +34,7 @@
      → 下一轮 system-prompt/assemble 里 resolveInject 读 prompts/press-max.md
 ```
 
-为什么这样等价：五档的差别**全在正文里**。上游每档换的 `ROWS` 组合，实质是换「哪几份提示词
+为什么这样等价：档位的差别**全在正文里**。上游每档换的 `ROWS` 组合，实质是换「哪几份提示词
 层参与组装」；手机版直接换整份正文，效果一样，还少一层装配。
 
 ### 热切换的三个前提
@@ -70,7 +74,7 @@ context.session.header.preset
 context.modelSelection.preset
 ```
 
-命中规则：值以 `armor` / `genn` / `dsh-genn` / `infinite-gen-n` 开头，或者等于五档的 id / variant。
+命中规则：值以 `armor` / `genn` / `dsh-genn` / `infinite-gen-n` 开头，或者等于档位的 id / variant。
 
 ### 为什么默认 local
 

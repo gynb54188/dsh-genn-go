@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 3.1.9 — 新增 Kovak 直答档（2027-01-01）
+
+- 新增第六档 `armor-kovak`（正文变体 `kovak`）：把 dsh-go-purge 0.9.8 内嵌的
+  `assets/prompt-file.md`（kovak 直答人格 + 无名锁链正文）原样并入为 `prompts/kovak.md`，
+  注册进 `BUILTIN_VARIANTS` 与档位表。原有五档不动，默认档仍是 `armor-bai`。
+- 面板「策略」页、`/genn strategy`、`genn_config` 工具同步列出新档；切档热生效，不用重启。
+
 ## 3.1.8 — 更新后「要不要重启」不再靠猜（2027-01-01）
 
 - 修一处真 bug：`genn:persona-prefix` 段在 apply 时把 `prompts/armor-persona-prefix.md` 读成常量塞进闭包，

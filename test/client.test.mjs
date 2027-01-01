@@ -169,7 +169,7 @@ test('face.snapshot 带上面板要的关键字段', async () => {
   for (const k of ['version', 'summary', 'strategy', 'strategies', 'scope', 'lowDefault', 'telemetry', 'patchCount', 'engineVersion']) {
     assert.ok(k in s, '缺字段：' + k)
   }
-  assert.equal(s.strategies.length, 5, '五档策略都要在')
+  assert.equal(s.strategies.length, 6, '六档策略都要在')
   assert.ok(s.telemetry.dissolve !== undefined && s.telemetry.stream !== undefined && s.telemetry.turn !== undefined)
 })
 

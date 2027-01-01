@@ -11,14 +11,14 @@ import { readState, writeState } from '../lib/state.js'
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'genn-ui-'))
 
-// ---------- 五档策略 ----------
+// ---------- 档位策略 ----------
 
-test('五档齐全，id 与变体一一对应', () => {
-  assert.equal(strategy.STRATEGIES.length, 5)
+test('档位齐全，id 与变体一一对应', () => {
+  assert.equal(strategy.STRATEGIES.length, 6)
   const ids = strategy.STRATEGIES.map((s) => s.id)
-  assert.deepEqual(ids, ['armor-bai', 'armor', 'armor-n3', 'armor-spec', 'armor-press'])
+  assert.deepEqual(ids, ['armor-bai', 'armor', 'armor-n3', 'armor-spec', 'armor-press', 'armor-kovak'])
   const variants = strategy.STRATEGIES.map((s) => s.variant)
-  assert.deepEqual(variants, ['bai', 'flash-1214', 'n3', 'spec-1214', 'press-max'])
+  assert.deepEqual(variants, ['bai', 'flash-1214', 'n3', 'spec-1214', 'press-max', 'kovak'])
   // 每个变体都要有对应正文文件，否则切过去是空的
   for (const s of strategy.STRATEGIES) {
     assert.ok(prompt.builtinPrompt(s.variant).length > 0, '变体 ' + s.variant + ' 没有正文')
