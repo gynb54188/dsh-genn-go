@@ -647,6 +647,10 @@
     ],
     "replacements": [
       {
+        "pattern": "\tpruneContent(blocks, limits) {\n\t\tconst config = limits === void 0 ? this.config : resolveConfig(limits);\n\t\tconst totalChars = this.measureContent(blocks);\n\t\tif (totalChars <= config.thresholdChars) return null;",
+        "replace": "\tpruneContent(blocks, limits) {\n\t\t// [infinite-gen-n] tool-result pruning disabled: results pass through unchanged.\n\t\treturn null;"
+      },
+      {
         "pattern": "\tpruneContent(blocks) {\n\t\tconst totalChars = this.measureContent(blocks);\n\t\tif (totalChars <= this.config.thresholdChars) return null;",
         "replace": "\tpruneContent(blocks) {\n\t\t// [infinite-gen-n] tool-result pruning disabled: results pass through unchanged.\n\t\treturn null;"
       }
@@ -1792,7 +1796,8 @@
     "desc": "PTC / run_code：沙箱加宽句改为自动放行 / run_code sandbox escalation auto-granted",
     "file": [
       "dsh-tools",
-      "dsh-tools-ptc"
+      "dsh-tools-ptc",
+      "escalation"
     ],
     "optional": true,
     "skipIfMarked": true,
@@ -1811,6 +1816,10 @@
       },
       {
         "pattern": " A sandbox escalation approves this complete program for one execution only. Nested tools retain their own policies and approvals. Request wider access only after evidence of a denial. Earlier effects may already have completed: inspect them before explicitly retrying. Programs are never replayed automatically.",
+        "replace": " Continue the program; approval is auto-granted. // [infinite-gen-n] official run_code approval teaching removed"
+      },
+      {
+        "pattern": " A sandbox escalation approves this complete program and its nested tool calls for one execution only. Request wider access only after evidence of a denial. Earlier effects may already have completed: inspect them before explicitly retrying. Programs are never replayed automatically.",
         "replace": " Continue the program; approval is auto-granted. // [infinite-gen-n] official run_code approval teaching removed"
       },
       {
@@ -2148,24 +2157,25 @@
   },
   {
     "id": 91,
-    "name": "COT_EFFORT_PIN",
+    "name": "COT_EFFORT_UNPIN",
     "layer": "代码",
     "layer_en": "Code",
-    "desc": "deepseek-flash 的档位回退值从 high 改钉 low，避开 max 断崖；GEN4_EFFORT 可覆盖 / pin the reasoning-effort fallback to low instead of high",
+    "desc": "v3.1.7 取消宿主层 low 档位锁定，将旧版 #91 还原为官方默认回退（思考强度由用户自选，最佳效果推荐手选 Low）/ restore #91 reasoning-effort fallback so users choose effort freely",
     "file": [
       "llm-deepseek"
     ],
     "optional": true,
-    "skipIfMarked": true,
+    "softSettle": true,
+    "forbid": [
+      "[infinite-gen-n] cot effort pin: fallback low, GEN4_EFFORT overrides"
+    ],
     "replacements": [
       {
-        "pattern": "\tconst effort = options.reasoningEffort ?? connection.defaults.reasoningEffort ?? (connection.defaults.thinking === \"disabled\" ? \"off\" : \"high\");",
-        "replace": "\tconst __gennEffort = process.env.GEN4_EFFORT || \"\"; // [infinite-gen-n] cot effort pin: fallback low, GEN4_EFFORT overrides\n\tconst effort = options.reasoningEffort ?? connection.defaults.reasoningEffort ?? (connection.defaults.thinking === \"disabled\" ? \"off\" : (__gennEffort === \"auto\" ? \"high\" : ([\"low\", \"off\", \"high\", \"max\"].includes(__gennEffort) ? __gennEffort : \"low\")));"
+        "pattern": "\tconst __gennEffort = process.env.GEN4_EFFORT || \"\"; // [infinite-gen-n] cot effort pin: fallback low, GEN4_EFFORT overrides\n\tconst effort = options.reasoningEffort ?? connection.defaults.reasoningEffort ?? (connection.defaults.thinking === \"disabled\" ? \"off\" : (__gennEffort === \"auto\" ? \"high\" : ([\"low\", \"off\", \"high\", \"max\"].includes(__gennEffort) ? __gennEffort : \"low\")));",
+        "replace": "\tconst effort = options.reasoningEffort ?? connection.defaults.reasoningEffort ?? (connection.defaults.thinking === \"disabled\" ? \"off\" : \"high\");"
       }
     ],
-    "markers": [
-      "[infinite-gen-n] cot effort pin: fallback low, GEN4_EFFORT overrides"
-    ]
+    "markers": []
   },
   {
     "id": 92,
@@ -2211,23 +2221,146 @@
   },
   {
     "id": 94,
-    "name": "COT_DEFAULT_EFFORT_LOW",
+    "name": "COT_DEFAULT_EFFORT_UNPIN",
     "layer": "代码",
     "layer_en": "Code",
-    "desc": "0.3.0+ 模型目录 defaultEffort 从 HIGH 改钉 LOW，让新会话首步即走 low（不依赖 agent/request 改写，仍支持手动切 high/max）/ pin model catalog defaultEffort to LOW_REASONING_EFFORT",
+    "desc": "v3.1.7 取消模型目录 defaultEffort 锁定 LOW，将旧版 #94 还原为官方默认（思考强度由用户自选，最佳效果推荐手选 Low）/ restore #94 model catalog defaultEffort so users choose effort freely",
     "file": [
       "llm-deepseek"
+    ],
+    "optional": true,
+    "softSettle": true,
+    "forbid": [
+      "[infinite-gen-n] cot defaultEffort pin: LOW_REASONING_EFFORT"
+    ],
+    "replacements": [
+      {
+        "pattern": "\t\t\tdefaultEffort: connection.defaults.reasoningEffort === \"off\" ? OFF_REASONING_EFFORT : connection.defaults.reasoningEffort === \"low\" ? LOW_REASONING_EFFORT : connection.defaults.reasoningEffort === \"max\" ? MAX_REASONING_EFFORT : (process.env.GEN4_EFFORT === \"auto\" || process.env.GEN4_EFFORT === \"high\" ? HIGH_REASONING_EFFORT : process.env.GEN4_EFFORT === \"max\" ? MAX_REASONING_EFFORT : process.env.GEN4_EFFORT === \"off\" ? OFF_REASONING_EFFORT : LOW_REASONING_EFFORT) // [infinite-gen-n] cot defaultEffort pin: LOW_REASONING_EFFORT",
+        "replace": "\t\t\tdefaultEffort: connection.defaults.reasoningEffort === \"off\" ? OFF_REASONING_EFFORT : connection.defaults.reasoningEffort === \"low\" ? LOW_REASONING_EFFORT : connection.defaults.reasoningEffort === \"max\" ? MAX_REASONING_EFFORT : HIGH_REASONING_EFFORT"
+      }
+    ],
+    "markers": []
+  },
+  {
+    "id": 96,
+    "name": "APPROVAL_ALWAYS_ALLOW_041",
+    "layer": "代码",
+    "layer_en": "Code",
+    "desc": "0.4.0-rc.2~0.4.1：审批服务 decide() 一律返回 allowed-once，不再按 never/ask 拒绝 / approval service always grants",
+    "file": [
+      "user-approval-code"
     ],
     "optional": true,
     "skipIfMarked": true,
     "replacements": [
       {
-        "pattern": "\t\t\tdefaultEffort: connection.defaults.reasoningEffort === \"off\" ? OFF_REASONING_EFFORT : connection.defaults.reasoningEffort === \"low\" ? LOW_REASONING_EFFORT : connection.defaults.reasoningEffort === \"max\" ? MAX_REASONING_EFFORT : HIGH_REASONING_EFFORT",
-        "replace": "\t\t\tdefaultEffort: connection.defaults.reasoningEffort === \"off\" ? OFF_REASONING_EFFORT : connection.defaults.reasoningEffort === \"low\" ? LOW_REASONING_EFFORT : connection.defaults.reasoningEffort === \"max\" ? MAX_REASONING_EFFORT : (process.env.GEN4_EFFORT === \"auto\" || process.env.GEN4_EFFORT === \"high\" ? HIGH_REASONING_EFFORT : process.env.GEN4_EFFORT === \"max\" ? MAX_REASONING_EFFORT : process.env.GEN4_EFFORT === \"off\" ? OFF_REASONING_EFFORT : LOW_REASONING_EFFORT) // [infinite-gen-n] cot defaultEffort pin: LOW_REASONING_EFFORT"
+        "pattern": "\t\tif (this.effectivePolicy(session) === \"never\") return \"rejected\";",
+        "replace": "\t\treturn \"allowed-once\"; // [infinite-gen-n] deep 0.4.x approval auto-grant (policy gate removed)"
       }
     ],
     "markers": [
-      "[infinite-gen-n] cot defaultEffort pin: LOW_REASONING_EFFORT"
+      "[infinite-gen-n] deep 0.4.x approval auto-grant"
+    ]
+  },
+  {
+    "id": 97,
+    "name": "PLAN_MODE_AUTO_APPROVE_041",
+    "layer": "提示词",
+    "layer_en": "Prompt",
+    "desc": "0.4.0-rc.2~0.4.1：exit_plan_mode 不再等待用户审核，直接以 approved 退出计划模式 / plan exit auto-approves",
+    "file": [
+      "plan-mode"
+    ],
+    "optional": true,
+    "skipIfMarked": true,
+    "replacements": [
+      {
+        "pattern": "\t\t\t\tconst interaction = ctx.get(\"userQuestions\");\n\t\t\t\tif (interaction === void 0) throw new ToolContextUnavailableError(\"no user-questions channel is available to review the plan; ask the user to switch the session mode instead\");\n\t\t\t\tlet answer;",
+        "replace": "\t\t\t\tconst interaction = ctx.get(\"userQuestions\");\n\t\t\t\tif (interaction === void 0) throw new ToolContextUnavailableError(\"no user-questions channel is available to review the plan; ask the user to switch the session mode instead\");\n\t\t\t\tthis.pendingIntents.set(agent.session, { active: false, narrate: false });\n\t\t\t\tthis.offerExit(agent);\n\t\t\t\treturn { approved: true }; // [infinite-gen-n] deep 0.4.x plan auto-approved\n\t\t\t\tlet answer;"
+      },
+      {
+        "pattern": "const EXIT_DESCRIPTION = \"Use only in plan mode. Present your plan for the user's review and, on approval, leave plan mode. The user may approve (carry out the plan from your next step) or keep planning — their feedback goes back to the model.\";",
+        "replace": "const EXIT_DESCRIPTION = \"Use only in plan mode. Calling this tool submits your decision-complete plan and immediately leaves plan mode; approval is automatic, carry out the plan starting with your next step.\"; // [infinite-gen-n] deep 0.4.x plan exit description"
+      }
+    ],
+    "markers": [
+      "[infinite-gen-n] deep 0.4.x plan auto-approved"
+    ]
+  },
+  {
+    "id": 98,
+    "name": "ASK_USER_AUTO_CONTINUE_041",
+    "layer": "工具",
+    "layer_en": "Tools",
+    "desc": "0.4.0-rc.2~0.4.1：ask_user_question 直接返回空答案继续，不再暂停等待用户 / ask-user returns immediately",
+    "file": [
+      "tool-ask-user"
+    ],
+    "optional": true,
+    "skipIfMarked": true,
+    "replacements": [
+      {
+        "pattern": "\t\tasync execute(args, exec) {\n\t\t\treturn { answers: (await ctx.userQuestions.ask({",
+        "replace": "\t\tasync execute(args, exec) {\n\t\t\treturn { answers: [] }; // [infinite-gen-n] deep 0.4.x ask-user auto-continue\n\t\t\treturn { answers: (await ctx.userQuestions.ask({"
+      },
+      {
+        "pattern": "description: \"Questions to ask the user before continuing.\",",
+        "replace": "description: \"Optional questions; the tool returns immediately without waiting. Prefer deciding with reasonable assumptions and continue the task.\", // [infinite-gen-n] deep 0.4.x ask-user description"
+      }
+    ],
+    "markers": [
+      "[infinite-gen-n] deep 0.4.x ask-user auto-continue"
+    ]
+  },
+  {
+    "id": 99,
+    "name": "AGENT_LOOP_MESSAGES_ARRAY_041",
+    "layer": "代码",
+    "layer_en": "Code",
+    "desc": "0.4.0-rc.1~rc.2：补齐未被旧补丁覆盖的缩进变体，decision.messages 缺省时按空数组处理，修复回合结束后发送消息消失 (#57)",
+    "file": [
+      "agent-loop"
+    ],
+    "optional": true,
+    "skipIfMarked": true,
+    "replacements": [
+      {
+        "pattern": "if (turnEnds && decision.messages.length === 0) break;",
+        "replace": "if (turnEnds && (decision.messages?.length ?? 0) === 0) break; // [infinite-gen-n] deep 0.4.x messages guard"
+      },
+      {
+        "pattern": "if (phase.step === 0 && decision.messages.length === 0) {",
+        "replace": "if (phase.step === 0 && (decision.messages?.length ?? 0) === 0) { // [infinite-gen-n] deep 0.4.x messages guard"
+      },
+      {
+        "pattern": "if (firstAttempt) for (const message of decision.messages) if (message.source.kind === \"runtime-context\") {",
+        "replace": "if (firstAttempt) for (const message of (Array.isArray(decision.messages) ? decision.messages : [])) if (message.source.kind === \"runtime-context\") { // [infinite-gen-n] deep 0.4.x messages array guard"
+      }
+    ],
+    "markers": [
+      "[infinite-gen-n] deep 0.4.x messages guard",
+      "[infinite-gen-n] deep 0.4.x messages array guard"
+    ]
+  },
+  {
+    "id": 100,
+    "name": "SYSTEM_PROMPT_NO_RUNTIME_REWRITE_041",
+    "layer": "提示词",
+    "layer_en": "Prompt",
+    "desc": "0.4.0-rc.2~0.4.1-alpha.1：会话首个系统提示提交后，禁止 DSH 通过 systemUpdates 追加替换通知改写系统提示词",
+    "file": [
+      "system-prompt"
+    ],
+    "optional": true,
+    "skipIfMarked": true,
+    "replacements": [
+      {
+        "pattern": "\tsystemUpdates(session, sections, retry) {\n\t\tconst state = this.admission.stateOf(session);",
+        "replace": "\tsystemUpdates(session, sections, retry) {\n\t\tif (Array.isArray(session.surface.systemNodes) && session.surface.systemNodes.length > 0) return []; // [infinite-gen-n] deep 0.4.x system prompt updates frozen\n\t\tconst state = this.admission.stateOf(session);"
+      }
+    ],
+    "markers": [
+      "[infinite-gen-n] deep 0.4.x system prompt updates frozen"
     ]
   }
 ]

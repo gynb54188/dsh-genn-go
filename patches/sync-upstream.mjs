@@ -26,6 +26,7 @@
  *   node patches/sync-upstream.mjs --tag v3.0.4    # 同步指定 tag
  *   node patches/sync-upstream.mjs --dry           # 只查版本与差异，不落盘
  *   node patches/sync-upstream.mjs --check         # 只比版本，不同步（CI 用）
+ *   node patches/sync-upstream.mjs --tag v3.3.1 --from .sync/x.tgz   # 用本地源码包，不走 API
  *
  * 环境变量：
  *   GH_PROXY=http://127.0.0.1:7890   下载走代理（国内/受限网络）
@@ -317,20 +318,53 @@ async function extractPatchTable(pkgRoot) {
   }
   fs.copyFileSync(path.join(upHp, 'core.js'), path.join(hp, 'core.js'))
 
-  const imports = parseImports(coreSrc)
-  const realSet = new Set(REAL.map((f) => './' + f))
-  const need = new Map()
-  for (const im of imports) {
-    if (realSet.has(im.spec)) continue
-    if (!need.has(im.spec)) need.set(im.spec, new Set())
-    if (im.kind === 'named') for (const n of im.names) need.get(im.spec).add(n)
-    if (im.kind === 'ns') {
-      for (const u of coreSrc.matchAll(new RegExp('\\b' + im.names[0] + '\\.(\\w+)', 'g'))) need.get(im.spec).add(u[1])
+  // 传递依赖闭包：把 stage/lib 当成上游 lib 的镜像。
+  // 相对 import 指向的文件上游存在 → 原样拷进来（v3.3 起补丁表拆成 patches/index.js，
+  // core.js 还开始引 ../diag-log.js、../log-center.js 这类上一层文件）；
+  // 上游确实不存在 → 打桩，只为让 import 解析通过，不参与运行。
+  const stubs = new Map()
+  const queued = new Set()
+  const queue = []
+  const push = (rel) => {
+    if (queued.has(rel)) return
+    queued.add(rel)
+    queue.push(rel)
+  }
+  for (const rel of walk(hp)) push(path.posix.join('lib/host-patch', rel))
+
+  while (queue.length) {
+    const rel = queue.shift()
+    const abs = path.join(stage, rel)
+    const src = fs.readFileSync(abs, 'utf8')
+    for (const im of parseImports(src)) {
+      const targetRel = path.posix.normalize(path.posix.join(path.posix.dirname(path.posix.join('lib/host-patch', path.posix.relative('lib/host-patch', rel))), im.spec))
+      const upSrc = path.join(pkgRoot, targetRel)
+      const dst = path.join(stage, targetRel)
+      if (fs.existsSync(upSrc)) {
+        if (!queued.has(targetRel)) {
+          fs.mkdirSync(path.dirname(dst), { recursive: true })
+          fs.cpSync(upSrc, dst, { recursive: true })
+          if (fs.statSync(dst).isDirectory()) {
+            for (const sub of walk(dst)) push(path.posix.join(targetRel, sub))
+          } else {
+            push(targetRel)
+          }
+        }
+      } else if (!stubs.has(targetRel)) {
+        const names = new Set()
+        if (im.kind === 'named') for (const n of im.names) names.add(n)
+        if (im.kind === 'ns') {
+          for (const u of src.matchAll(new RegExp('\\b' + im.names[0] + '\\.(\\w+)', 'g'))) names.add(u[1])
+        }
+        stubs.set(targetRel, names)
+      }
     }
   }
-  for (const [spec, names] of need) {
+  for (const [rel, names] of stubs) {
+    const dst = path.join(stage, rel)
+    fs.mkdirSync(path.dirname(dst), { recursive: true })
     const body = [...names].map((n) => `export const ${n} = () => undefined`).join('\n')
-    fs.writeFileSync(path.join(hp, spec.replace('./', '')), '// sync stub: 只为抽取补丁表，不参与运行\n' + body + '\n')
+    fs.writeFileSync(dst, '// sync stub: 只为抽取补丁表，不参与运行\n' + body + '\n')
   }
 
   const mod = await import('file:///' + path.join(hp, 'core.js').replace(/\\/g, '/'))
@@ -427,11 +461,30 @@ async function main() {
   log('上游：' + UPSTREAM)
   log('本仓库当前：' + current + '（已同步 ' + (syncedTag || '从未') + '）')
 
-  const release = WANT_TAG ? await releaseByTag(WANT_TAG) : await latestRelease()
-  const tag = String(release.tag_name || '')
-  const version = tag.replace(/^v/, '')
-  const asset = pickAsset(release)
-  log('上游最新：' + tag + '（' + new Date(release.published_at || Date.now()).toISOString().slice(0, 10) + '，资产 ' + asset.name + ' ' + asset.size + ' B）')
+  // --from <tgz>：直接用本地已备好的 tgz（git archive --prefix=package/ 打出来的源码包），
+  // 不走 GitHub API。上游打了 release 但 API 限流、或还没发 release 只有 tag/HEAD 时用这条。
+  const LOCAL_TGZ = flag('from') || String(process.env.SYNC_TGZ || '').trim()
+  let tag
+  let version
+  let asset
+  let releaseDate = ''
+  if (LOCAL_TGZ) {
+    if (!WANT_TAG) throw new Error('--from 必须配合 --tag vX.Y.Z 指定版本号')
+    if (!fs.existsSync(LOCAL_TGZ)) throw new Error('找不到本地 tgz：' + LOCAL_TGZ)
+    tag = WANT_TAG
+    version = tag.replace(/^v/, '')
+    const st = fs.statSync(LOCAL_TGZ)
+    asset = { name: path.basename(LOCAL_TGZ), size: st.size, browser_download_url: '', digest: '' }
+    releaseDate = st.mtime.toISOString().slice(0, 10)
+    log('上游（本地包）：' + tag + '（资产 ' + asset.name + ' ' + asset.size + ' B）')
+  } else {
+    const release = WANT_TAG ? await releaseByTag(WANT_TAG) : await latestRelease()
+    tag = String(release.tag_name || '')
+    version = tag.replace(/^v/, '')
+    asset = pickAsset(release)
+    releaseDate = new Date(release.published_at || Date.now()).toISOString().slice(0, 10)
+    log('上游最新：' + tag + '（' + releaseDate + '，资产 ' + asset.name + ' ' + asset.size + ' B）')
+  }
 
   if (CHECK_ONLY) {
     const same = syncedTag === tag && current === version
@@ -445,8 +498,10 @@ async function main() {
     return
   }
 
-  const tgzPath = path.join(SYNC_DIR, asset.name)
-  if (!fs.existsSync(tgzPath) || sha256(fs.readFileSync(tgzPath)) !== (asset.digest || '').replace('sha256:', '')) {
+  const tgzPath = LOCAL_TGZ ? path.resolve(LOCAL_TGZ) : path.join(SYNC_DIR, asset.name)
+  if (LOCAL_TGZ) {
+    log('用本地包 ' + tgzPath + '（' + asset.size + ' B，sha256 ' + sha256(fs.readFileSync(tgzPath)).slice(0, 16) + '…）')
+  } else if (!fs.existsSync(tgzPath) || sha256(fs.readFileSync(tgzPath)) !== (asset.digest || '').replace('sha256:', '')) {
     log('下载 ' + asset.browser_download_url + (PROXY ? '（经代理 ' + PROXY + '）' : ''))
     const r = await fetchUrl(asset.browser_download_url)
     if (r.status !== 200) throw new Error('下载失败 HTTP ' + r.status)

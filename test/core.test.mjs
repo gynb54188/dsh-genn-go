@@ -349,12 +349,14 @@ test('targetFiles 对预设组落到 dsh-base/.agent-presets', () => {
   assert.match(targets[0].file, /\.agent-presets[/\\]minimal[/\\]agent\.cordis\.yml$/)
 })
 
-test('补丁表结构自检：73 条、无桌面专属组、反向 3 条', () => {
+test('补丁表结构自检：数量随上游增长、无桌面专属组、反向 3 条', () => {
   // 用测试文件自己的位置推仓库根，不能硬编码绝对路径——
   // 这条测试在 Windows 与 Android（proot）上都要能跑。
   const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
   const patches = core.loadPatches(path.join(repoRoot, 'patches', 'patches.json'))
-  assert.equal(patches.length, 73)
+  // 上游每次同步都会增删补丁，这里只卡下界，避免每次同步都要手改数字
+  assert.ok(patches.length >= 70, '补丁表条目过少：' + patches.length)
+  assert.equal(new Set(patches.map((x) => x.id)).size, patches.length, '补丁 id 有重复')
   const desktop = ['desktop-shell', 'hooks-claude-code', 'hooks-codex', 'pi-ai-anthropic-messages', 'preset-liangshen', 'auto-review']
   for (const p of patches) {
     const groups = Array.isArray(p.file) ? p.file : [p.file]

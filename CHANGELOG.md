@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 3.3.1 — 同步上游 v3.3.1（2027-01-01）
+
+- vendor 模块：12 个（armor-rules / normalize / cot-guard / drift-guard / stream-guard / dissolve / assemble-guard / spoof-engine）
+- prompts：17 个文件（含 layers 与 variants）
+- 补丁表：78 条（剔除桌面专属 17 条）· 替换点 229 处
+- 反向补丁：3 条（不计入生效分母）
 ## 3.1.5 — 同步上游 v3.1.5（2026-12-23）
 
 - vendor 模块：12 个（armor-rules / normalize / cot-guard / drift-guard / stream-guard / dissolve / assemble-guard / spoof-engine）

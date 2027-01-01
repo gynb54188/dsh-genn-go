@@ -11,3 +11,6 @@ Thumbs.db
 .dsh/
 *.bak
 patch-probe.json
+
+# 运行时状态（测试与本地安装会生成）
+dsh-genn/
