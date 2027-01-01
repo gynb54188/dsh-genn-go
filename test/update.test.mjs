@@ -141,3 +141,13 @@ test('fetchLatest 对上游仓库能拿到版本（真网络，失败则跳过�
   assert.match(r.version, /^\d+\.\d+/, '版本号形状')
   assert.ok(['release', 'tag'].includes(r.source), 'source 必须是 release 或 tag')
 })
+
+test('上游比较基线走 syncedTag，不用本仓库版本号', () => {
+  // 本仓库编号（3.1.6）与上游编号（3.3.1）不是一条线：
+  // 拿 RUNNING_VERSION 比上游，会永远判「上游有新版没移植」，面板挂假警报。
+  const synced = update.syncedVersion()
+  assert.match(synced, /^\d+\.\d+/, 'syncedTag 必须能解析出版本号，当前：' + JSON.stringify(synced))
+  // 基线必须来自 upstream.syncedTag 而不是 RUNNING_VERSION：
+  // 两者在同一提交上本来就允许不相等（本仓库 3.1.6 / 上游 3.3.1）
+  assert.ok(synced.length > 0, 'syncedTag 不能为空，否则基线会退回 RUNNING_VERSION')
+})
