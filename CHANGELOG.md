@@ -1,6 +1,10 @@
 # CHANGELOG
 
-## 3.3.1 — 同步上游 v3.3.1（2027-01-01）
+## 3.1.6 — 同步上游 v3.3.1（2027-01-01）
+
+> 版本号按本仓库自己的序列走（上一版 3.1.5 → 本版 3.1.6），同步的上游标签记在 `package.json` 的 `upstream.syncedTag = v3.3.1`，两者不混用。
+
+## 3.3.1 — 同步上游 v3.3.1（2027-01-01，编号已并入 3.1.6）
 
 - vendor 模块：12 个（armor-rules / normalize / cot-guard / drift-guard / stream-guard / dissolve / assemble-guard / spoof-engine）
 - prompts：17 个文件（含 layers 与 variants）
