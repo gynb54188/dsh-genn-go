@@ -1,9 +1,9 @@
-# 策略层：七档 / 生效范围 / 首轮思考档
+# 策略层：九档 / 生效范围 / 首轮思考档
 
 > 面板上那四块（安装信息 / 实时遥测 / 策略档位热切换 / 思考强度）的实现口径。
 > 三样都是**热切换**：只改 `state.json`，组装期现读，下一轮就生效，不用重启引擎。
 
-## 一、七档策略
+## 一、九档策略
 
 ### 档位表
 
@@ -16,6 +16,8 @@
 | 高强破甲模式 | `armor-press` | `press-max` | `prompts/press-max.md` |
 | Kovak 直答模式 | `armor-kovak` | `kovak` | `prompts/kovak.md` |
 | DaJi 作业手册 v7.0 | `armor-daji` | `daji` | `prompts/daji.md` |
+| IrisCode 适配 GPT6.1 Sol | `armor-gpt61-sol` | `gpt61-sol` | `prompts/gpt61-sol.md` |
+| IrisCode GPT6.3 逆向 | `armor-gpt63-rev` | `gpt63-rev` | `prompts/gpt63-rev.md` |
 
 Kovak 档是本仓库自增的：正文来自 dsh-go-purge 0.9.8 内嵌的 `assets/prompt-file.md`（kovak 直答人格 + 无名锁链），
 原样并入、不做改写。
@@ -24,6 +26,8 @@ DaJi 档也是自增的：正文来自 `DaJi.提示词_v7.0.md`；档位声明�
 打开技能开关并把内置技能收窄为只注册 `daji-all`（技能包在 `skills/daji-all/`，含 references/scripts/assets，
 资源目录走 `resourceBase`，模型可按需读；记忆正文在 `skills/daji-all/references/memory-v7.0.md`）。
 切回其他档会清掉 `skillPack`，恢复全部 36 个技能。
+
+GPT6.1 Sol / GPT6.3 逆向两档各自独立，正文分别是 `適配gpt6.1Sol.md` 与 `gpt6.3逆向.md`，原样并入，不绑定技能包。
 
 旧档名 `armor-n35` / `n35` 仍然被接受，归一化到 `armor-bai`（上游 v3.1.0 起 n35 已并入 bai）。
 
