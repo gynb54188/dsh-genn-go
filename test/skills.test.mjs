@@ -148,7 +148,8 @@ test('index.js 把技能注册接进 apply，且跟随 skillsEnabled 开关', ()
   const src = fs.readFileSync(path.join(REPO, 'lib', 'index.js'), 'utf8')
   assert.match(src, /registerLayeredSkills/, 'index.js 应调用 registerLayeredSkills')
   assert.match(src, /syncSkills/, '应有同步逻辑')
-  assert.match(src, /skillsWant/, '应读 skillsEnabled 开关')
+  assert.match(src, /skillsState/, '应读 skillsEnabled / skillPack 开关')
+  assert.match(src, /skillPack/, '应支持档位绑定的技能包')
 })
 
 test('state.js 有 skillsEnabled 字段（默认开）', () => {

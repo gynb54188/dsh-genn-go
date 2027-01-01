@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# zs — daji 抓取引擎启动器
+# 自动挑选一个装了 scrapling 的 Python：技能自带 venv → 当前目录 venv → 系统 python3
+set -euo pipefail
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ENTRY="$DIR/tools/zs.py"
+
+candidates=()
+[ -x "$DIR/.venv/bin/python" ] && candidates+=("$DIR/.venv/bin/python")
+[ -x "$DIR/.venv/Scripts/python.exe" ] && candidates+=("$DIR/.venv/Scripts/python.exe")   # Windows
+[ -x "./.venv/bin/python" ] && candidates+=("./.venv/bin/python")
+[ -n "${VIRTUAL_ENV:-}" ] && [ -x "$VIRTUAL_ENV/bin/python" ] && candidates+=("$VIRTUAL_ENV/bin/python")
+command -v python3 >/dev/null 2>&1 && candidates+=("$(command -v python3)")
+command -v python >/dev/null 2>&1 && candidates+=("$(command -v python)")
+
+for py in "${candidates[@]}"; do
+  if "$py" -c "import scrapling" >/dev/null 2>&1; then
+    exec "$py" "$ENTRY" "$@"
+  fi
+done
+
+cat >&2 <<EOF
+没有找到装了 scrapling 的 Python 环境。
+
+先跑一次安装（只需一次）：
+  bash "$DIR/tools/setup.sh"
+
+装完再执行：
+  bash "$DIR/tools/zs" selftest
+EOF
+exit 1

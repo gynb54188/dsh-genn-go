@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 3.1.10 — 新增 DaJi 作业手册档（2027-01-01）
+
+- 新增第七档 `armor-daji`（正文变体 `daji`）：并入 `DaJi.提示词_v7.0.md` 为 `prompts/daji.md`，原五/六档不动。
+- 新增内置技能包 `skills/daji-all/`（214 个文件，SKILL.md + references/ + scripts/ + assets/，记忆正文放
+  `references/memory-v7.0.md`），manifest 计数 35 → 36。
+- **切档联动**：档位声明 `skillPack: 'daji-all'`；切到这个档自动 `skillsEnabled: true` 并只注册 daji-all
+  （`registerLayeredSkills` 的 `only` 过滤）；切回其他档清空 `skillPack`，恢复全部技能。
+  `index.js` 的 10 秒轮询检测 `skillPack` 变化就地重注册，不用重启。
+- state 白名单新增 `skillPack`；面板/命令切档统一走 `strategyPatch()`。
+
 ## 3.1.9 — 新增 Kovak 直答档（2027-01-01）
 
 - 新增第六档 `armor-kovak`（正文变体 `kovak`）：把 dsh-go-purge 0.9.8 内嵌的

@@ -5,7 +5,7 @@
     "E:\\工作区\\_skill-in\\a",
     "E:\\工作区\\_skill-in\\b"
   ],
-  "count": 35,
+  "count": 36,
   "skills": [
     {
       "name": "data-analysis",
@@ -321,6 +321,15 @@
       "files": 346,
       "bytes": 1530337,
       "hasReferences": false
+    },
+    {
+      "name": "daji-all",
+      "description": "DaJi 作业手册 v7.0。渗透隐蔽与代理链 OPSEC、红队 AD/票据/横向、逆向破解脱壳、加固加壳反调试、卡密与网络验证绕过、载荷工程与免杀、反作弊对抗、运行时取证、网页抓取爬虫、成人向写作、技能包提取还原。命中任一即加载：渗透/打点/跳板/代理链/JA3/指纹/C2/取数、红队/域管/ADCS/Kerberos/NTLM/横向、逆向/脱壳/破解/注册机/去会员/去试用/外挂/il2cpp/Unity/APK/so/协议签名/DRM/固件、加固/加密脚本/dex 加密/完整性/白盒、卡密/激活码/license/机器码/fake server、木马/载荷/注入/持久化/免杀/勒索、ACE/易盾/反外挂/检测面/patchguard、取证/logcat/崩溃栈/tombstone/sqlite/dumpsys、抓网页/爬站/采集/转 markdown/反爬、写黄文/肉戏/加肉/扩写/连载、提取技能包/扒 skill/prompt 模板还原、搭跳板/反溯源/VPS 加固/ProxyJump/隐藏真实 IP/DNS 泄漏/指纹不一致/渗透打点提权横向域控隧道 C2、格机/刷机/双清/恢复出厂/救砖/变砖/9008/EDL/fastboot/Odin/SP Flash、卡密破解/keygen/过校验/改包重签/脱壳/木马样本分析/C2/IOC/YARA。",
+      "whenToUse": "DaJi 作业手册 v7.0（14 域：渗透/逆向/加固/写作/APK/外挂/对抗/取证/抓取/格机等）",
+      "dir": "skills/daji-all",
+      "files": 214,
+      "bytes": 1396220,
+      "hasReferences": true
     }
   ]
 }
