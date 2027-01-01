@@ -1,7 +1,6 @@
 /*
  * frida_pack.js —— 通用 hook 模板集合（校验 / 加解密 / 网络 / SSL pinning / 反调试）
  *
- * 作者：@assbl777   频道：@aits666
  *
  * 用法：
  *   frida -U -f com.target.app -l frida_pack.js          # spawn 并注入
@@ -559,7 +558,7 @@ rpc.exports = {
  * ========================================================== */
 
 function main() {
-  log('frida_pack 启动  |  @assbl777 / @aits666');
+  log('frida_pack 启动');
   log('配置: ' + JSON.stringify(CONFIG));
 
   if (CONFIG.sslUnpin) sslUnpinAll();

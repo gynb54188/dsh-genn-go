@@ -3,7 +3,6 @@
 """
 triage.py —— 十秒出一份目标的结构摘要（PE / ELF / APK / DEX）
 
-作者：@assbl777   频道：@aits666
 
 只用标准库，不依赖 pefile / pyelftools。
 
@@ -562,7 +561,7 @@ def render(r):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="PE/ELF/APK/DEX 十秒分诊  |  @assbl777 / @aits666")
+    ap = argparse.ArgumentParser(description="PE/ELF/APK/DEX 十秒分诊")
     ap.add_argument("target", help="目标文件")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
     ap.add_argument("--strings", type=int, default=4, help="字符串最小长度 (默认 4)")

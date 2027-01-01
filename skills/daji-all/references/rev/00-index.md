@@ -85,4 +85,3 @@ workspace/re/
 与 `./14-deliver.md` 第二节同一套结构，不另立。
 ---
 
-> 作者：@assbl777　|　频道：@aits666

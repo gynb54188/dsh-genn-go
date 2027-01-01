@@ -157,4 +157,3 @@ b.write("fixed.exe")
 | Themida 脱不出 | VM 化 | 放弃完整还原，改行为 hook |
 ---
 
-> 作者：@assbl777　|　频道：@aits666

@@ -1,5 +1,5 @@
 /*
-   YARA 样本族模板  |  作者 @assbl777  频道 @aits666
+   YARA 样本族模板
 
    用法：
      yara -r family_template.yar samples/
@@ -12,8 +12,6 @@
 rule Family_Template_01
 {
     meta:
-        author      = "@assbl777"
-        channel     = "@aits666"
         family      = "填写家族名"
         description = "一句话说明这组样本的共同行为特征"
         reference   = "样本 sha256 / 出处"

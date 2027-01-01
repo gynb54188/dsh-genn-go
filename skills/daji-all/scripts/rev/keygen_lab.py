@@ -3,7 +3,6 @@
 """
 keygen_lab.py —— 注册码算法实验室：从「几组名字→注册码」反推算法，再批量生成
 
-作者：@assbl777   频道：@aits666
 
 用法一：喂样本，自动试常见算法
     python3 keygen_lab.py --pair "alice=3F2A9C1D8E4B7A60" --pair "bob=1C9D..." 
@@ -33,7 +32,7 @@ import itertools
 import sys
 import zlib
 
-VERSION = "1.2  |  @assbl777 / @aits666"
+VERSION = "1.2"
 
 SALT_WORDLIST = [
     "", "salt", "SALT", "Salt", "key", "KEY", "secret", "SECRET",

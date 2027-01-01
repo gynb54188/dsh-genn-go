@@ -215,4 +215,3 @@ apksigner verify --print-certs -v final.apk
 装之前提醒：**新旧签名不同，必须先卸载旧版**，数据会丢，先备份。
 ---
 
-> 作者：@assbl777　|　频道：@aits666

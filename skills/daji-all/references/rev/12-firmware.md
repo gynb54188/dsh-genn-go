@@ -173,4 +173,3 @@ mksquashfs rootfs new.squashfs -comp xz -b 131072 -noappend
 | 刷完变砖 | 分区偏移错 | 先读原机 flash 做完整备份 |
 ---
 
-> 作者：@assbl777　|　频道：@aits666

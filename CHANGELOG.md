@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 3.1.12 — 去掉提示词与技能包里的引流标识（2027-01-01）
+
+- `prompts/kovak.md`：删除 7 处 `@KACRVIP` 频道水印，标签改用中性 `[kovak]`，指令机制不变。
+- `prompts/daji.md`：删掉 §7.1 里的官方 TG 频道 `@aits666`；§7.5 去掉「频道标识 / 订阅引导」表述。
+- `skills/daji-all/`：25 个文件清掉作者/频道署名（`@assbl777` / `@aits666`）——页脚引流行、YARA meta 的
+  author/channel、脚本头部注释与版本串里的频道、memory §M-B1 的频道字段；正文内容未动。
+- 全仓 grep 三串均为 0；151 测试全过。
+
 ## 3.1.11 — 新增两个独立档位（2027-01-01）
 
 - 新增第八、九档 `armor-gpt61-sol`（正文 `gpt61-sol`，`適配gpt6.1Sol.md` 原样并入）与

@@ -343,4 +343,3 @@ gRPC：HTTP/2 + 二进制帧，用 `grpcurl` 或 mitmproxy 的 `--set http2=true
 | App 更新后签名全变 | 换了算法或加了新字段 | 重新跑 4.3 trace，别猜 |
 ---
 
-> 作者：@assbl777　|　频道：@aits666
